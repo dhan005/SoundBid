@@ -1,0 +1,85 @@
+from django.db import models
+from django.contrib.auth.models import User
+from django.conf import settings
+from django.urls import reverse
+#add user to define different users login
+#from django.contrib.auth.models import AbstractUser
+
+
+USER_TYPE_CHOICES = (
+    ("artist", "Artist"),
+    ("vendor", "Vendor"),
+)
+
+
+class Musician(models.Model):
+    
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
+    stage_name = models.CharField(max_length=100)
+    genre = models.CharField(max_length=100, blank=True)
+    bio = models.TextField(blank=True)
+    profile_image = models.ImageField(upload_to="profile_images/", blank=True, null=True)
+
+    def __str__(self):
+        return self.stage_name or self.user.username
+
+class Vendor(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
+    business_name = models.CharField(max_length=255, null=True, blank=True)
+    description = models.TextField()
+    location = models.CharField(max_length=255,null=True,blank=True)
+    price = models.DecimalField(max_digits=10, decimal_places=2,default=0.00)
+    availability_calendar = models.DateField(blank=True, null=True)
+    website = models.URLField(blank=True, null=True)
+    logo_image = models.ImageField(upload_to="profile_images/", blank=True, null=True)
+
+
+    def __str__(self):
+        return self.business_name or self.user.username
+
+
+
+class VenuePost(models.Model):
+    vendor = models.ForeignKey(Vendor, on_delete=models.CASCADE, related_name="posts")
+    title = models.CharField(max_length=200)
+    description = models.TextField()
+    location = models.CharField(max_length=200)
+    event_date = models.DateField()
+    budget = models.DecimalField(max_digits=10, decimal_places=2)
+    created_at = models.DateTimeField(auto_now_add=True)
+    is_open = models.BooleanField(default=True)
+
+    def __str__(self):
+        return f"{self.title} — {self.vendor.company_name}"
+
+    def get_absolute_url(self):
+        return reverse("vendor_post_detail", args=[str(self.id)])
+
+class Availability(models.Model):
+    vendor = models.ForeignKey(Vendor, on_delete=models.CASCADE, related_name="availabilities")
+    date = models.DateField()
+    is_available = models.BooleanField(default=True)
+
+    class Meta:
+        unique_together = ("vendor", "date")
+        ordering = ["date"]
+
+    def __str__(self):
+        return f"{self.vendor.company_name} - {self.date} ({'available' if self.is_available else 'busy'})"
+
+class Bid(models.Model):
+    STATUS_CHOICES = (
+        ("pending", "Pending"),
+        ("accepted", "Accepted"),
+        ("rejected", "Rejected"),
+    )
+    musician = models.ForeignKey(Musician, on_delete=models.CASCADE, related_name="bids")
+    venue_post = models.ForeignKey(VenuePost, on_delete=models.CASCADE, related_name="bids")
+    bid_amount = models.DecimalField(max_digits=10, decimal_places=2)
+    message = models.TextField(blank=True)
+    timestamp = models.DateTimeField(auto_now_add=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="pending")
+
+    def __str__(self):
+        return f"Bid {self.bid_amount} by {self.musician} on {self.venue_post}"
+

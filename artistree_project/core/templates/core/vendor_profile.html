@@ -1,0 +1,10 @@
+{% extends "core/base.html" %}
+{% block content %}
+<div class="container mt-5 text-white">
+    <h1>{{ profile.company_name }}</h1>
+    <img src="{{ vendor.profile_image.url }}" width="200" height="200">
+    <p><strong>Services:</strong> {{ profile.services_offered }}</p>
+    <p><strong>Website:</strong> <a href="{{ profile.website }}">{{ profile.website }}</a></p>
+    <p><a href="{% url 'edit_vendor_profile' %}" class="btn btn-warning mt-3">Edit Profile</a></p>
+</div>
+{% endblock %}

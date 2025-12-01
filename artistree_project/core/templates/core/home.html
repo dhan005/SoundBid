@@ -1,0 +1,91 @@
+{% extends 'core/base.html' %}
+{% block content %}
+
+
+<!-- HERO SECTION -->
+<section class="position-relative" style="height: 80vh; overflow: hidden; border-radius: 20px;">
+<img src="https://images.unsplash.com/photo-1511373607781-2f94e3e652d8"
+class="w-100 h-100 object-fit-cover" alt="Music" style="filter: brightness(45%);">
+
+
+<div class="position-absolute top-50 start-50 translate-middle text-center text-white" style="max-width: 700px;">
+<h1 class="fw-bold display-4">The Marketplace Where Music Meets Opportunity</h1>
+<p class="mt-3">Artists bid. Vendors book. Creativity thrives. Step into a platform designed for live performance matchmaking.</p>
+<div class="mt-4">
+<a href="{% url 'signup' %}" class="btn btn-accent btn-lg me-2">Join as Musician</a>
+<a href="{% url 'vendors' %}" class="btn btn-outline-light btn-lg">Explore Vendor Posts</a>
+</div>
+</div>
+</section>
+
+
+<!-- INTERACTIVE BENEFIT GRID -->
+<section class="mt-5">
+<h2 class="text-center text-white fw-bold mb-4">Why Choose SoundBid?</h2>
+
+
+<div class="row g-4">
+<div class="col-md-3">
+<div class="card h-100 shadow hover-shadow-lg" style="border-radius: 20px;">
+<img src="https://images.unsplash.com/photo-1485579149621-3123dd979885" class="card-img-top" style="border-top-left-radius: 20px; border-top-right-radius: 20px;" alt="Artist Exposure">
+<div class="card-body text-center">
+<h5 class="fw-bold">Artist Exposure</h5>
+<p>Musicians gain visibility and bid for real performance opportunities.</p>
+</div>
+</div>
+</div>
+
+
+<div class="col-md-3">
+<div class="card h-100 shadow hover-shadow-lg" style="border-radius: 20px;">
+<img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e" class="card-img-top" style="border-top-left-radius: 20px; border-top-right-radius: 20px;" alt="Vendor Control">
+<div class="card-body text-center">
+<h5 class="fw-bold">Vendor Control</h5>
+<p>Vendors post event opportunities and select top performers through bids.</p>
+</div>
+</div>
+</div>
+
+
+<div class="col-md-3">
+<div class="card h-100 shadow hover-shadow-lg" style="border-radius: 20px;">
+<img src="https://images.unsplash.com/photo-1497032628192-86f99bcd76bc" class="card-img-top" style="border-top-left-radius: 20px; border-top-right-radius: 20px;" alt="Smart Matching">
+<div class="card-body text-center">
+<h5 class="fw-bold">Smart Matching</h5>
+<p>Our system helps match artists with vendors based on style, budget, and event type.</p>
+</div>
+</div>
+</div>
+
+
+<div class="col-md-3">
+<div class="card h-100 shadow hover-shadow-lg" style="border-radius: 20px;">
+<img src="https://images.unsplash.com/photo-1487180144351-b8472da7d491" class="card-img-top" style="border-top-left-radius: 20px; border-top-right-radius: 20px;" alt="Smooth Communication">
+<div class="card-body text-center">
+<h5 class="fw-bold">Smooth Communication</h5>
+<p>Artists and vendors message seamlessly, making coordination effortless.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+
+<!-- ABOUT SECTION -->
+<section class="mt-5 p-5 text-white" style="background: linear-gradient(135deg, var(--primary-color), var(--accent-color)); border-radius: 20px;">
+<div class="row align-items-center">
+<div class="col-md-6">
+<h2 class="fw-bold">About SoundBid</h2>
+<p class="mt-3"> SoundBid blends high-energy visuals with a creative marketplace for live entertainment. We empower both artists and vendors by connecting them through a fair and dynamic bidding ecosystem.</p>
+<a href="{% url 'about' %}" class="btn btn-light mt-3">Learn More</a>
+</div>
+<div class="col-md-6 text-center">
+<img src="https://images.unsplash.com/photo-1507874457470-272b3c8d8ee2" alt="About Image" class="img-fluid rounded" style="max-height: 300px; object-fit: cover;">
+</div>
+</div>
+</section>
+
+
+<!-- VENDOR CTA SECTION -->
+<div class="card h-100 shadow-sm p-3">
+{% endblock %}

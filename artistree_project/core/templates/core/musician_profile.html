@@ -1,0 +1,10 @@
+{% extends "core/base.html" %}
+{% block content %}
+<div class="container mt-5 text-white">
+    <h1>{{ profile.stage_name }}</h1>
+    <img src="{{ musician.profile_image.url }}" width="200" height="200">
+    <p><strong>Genre:</strong> {{ profile.genre }}</p>
+    <p>{{ profile.bio }}</p>
+    <p><a href="{% url 'edit_musician_profile' %}" class="btn btn-warning mt-3">Edit Profile</a></p>
+</div>
+{% endblock %}

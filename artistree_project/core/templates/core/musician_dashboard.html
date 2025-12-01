@@ -1,0 +1,113 @@
+{% extends "core/base.html" %} 
+{% block content %}
+<div class="container py-4 text-white">
+  <h2>Your Dashboard — Musician</h2>
+
+  <!-- ========== DASHBOARD CHARTS ========== -->
+  <div class="row mt-4 mb-4">
+    <div class="col-md-6">
+      <div class="card p-3 bg-light text-dark">
+        <h5>Your Bids by Status</h5>
+        <canvas id="statusChart"></canvas>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card p-3 bg-light text-dark">
+        <h5>Your Bids (Last 6 Months)</h5>
+        <canvas id="bidsOverTimeChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <h4 class="mt-4 text-white">Open Vendor Posts</h4>
+  <div class="row g-3">
+    {% for post in posts %}
+      <div class="col-md-6">
+        <div class="card p-3">
+          <h5>{{ post.title }}</h5>
+          <p class="text-muted">{{ post.description|truncatechars:140 }}</p>
+          <p><strong>Event:</strong> {{ post.event_date }} • <strong>Budget:</strong> ${{ post.budget }}</p>
+          <a href="{% url 'submit_bid' post.id %}" class="btn btn-primary">Place Bid</a>
+        </div>
+      </div>
+    {% empty %}
+      <p>No open posts.</p>
+    {% endfor %}
+  </div>
+
+  <h4 class="mt-5 text-white">Your Bids</h4>
+  <div>
+    {% for bid in my_bids %}
+      <div class="card mb-2 p-2">
+        <div class="d-flex justify-content-between">
+          <div>
+            <strong>{{ bid.venue_post.title }}</strong> — ${{ bid.bid_amount }} • {{ bid.status|capfirst }}
+            <div class="small text-muted">{{ bid.timestamp }}</div>
+          </div>
+          <div>
+            {% if bid.status == 'accepted' %}
+              <span class="badge bg-success">Accepted</span>
+            {% elif bid.status == 'rejected' %}
+              <span class="badge bg-danger">Rejected</span>
+            {% else %}
+              <span class="badge bg-warning text-dark">Pending</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <p>You have not placed any bids yet.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- ========== JSON SAFE DATA FOR CHARTS ========== -->
+{{ status_counts|json_script:"statusCounts" }}
+{{ monthly_labels|json_script:"monthlyLabels" }}
+{{ monthly_values|json_script:"monthlyValues" }}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const statusCounts = JSON.parse(document.getElementById('statusCounts').textContent);
+const monthlyLabels = JSON.parse(document.getElementById('monthlyLabels').textContent);
+const monthlyValues = JSON.parse(document.getElementById('monthlyValues').textContent);
+
+// Pie chart: Bids by Status
+new Chart(document.getElementById('statusChart'), {
+    type: 'pie',
+    data: {
+        labels: ["Pending", "Accepted", "Rejected"],
+        datasets: [{
+            data: [
+                statusCounts.pending,
+                statusCounts.accepted,
+                statusCounts.rejected
+            ],
+            backgroundColor: [
+                'rgba(255, 206, 86, 0.7)',
+                'rgba(75, 192, 192, 0.7)',
+                'rgba(255, 99, 132, 0.7)'
+            ]
+        }]
+    }
+});
+
+// Line chart: Bids Over Time
+new Chart(document.getElementById('bidsOverTimeChart'), {
+    type: 'line',
+    data: {
+        labels: monthlyLabels,
+        datasets: [{
+            label: "Bids Submitted",
+            data: monthlyValues,
+            borderColor: 'rgba(54, 162, 235, 0.8)',
+            backgroundColor: 'rgba(54, 162, 235, 0.2)',
+            borderWidth: 2,
+            tension: 0.4,
+            fill: true
+        }]
+    }
+});
+</script>
+
+{% endblock %}

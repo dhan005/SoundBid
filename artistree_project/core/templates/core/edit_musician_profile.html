@@ -1,12 +1,198 @@
 {% extends "core/base.html" %}
 {% block content %}
-<div class="container mt-5 text-white">
-    <h2>Edit Musician Profile</h2>
-    <form method="POST" enctype="multipart/form-data" class="mt-4">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit" class="btn btn-primary">Save Changes</button>
-        <a href="{% url 'musician_profile' %}" class="btn btn-secondary">Cancel</a>
-    </form>
+<div class="container mt-5 mb-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+      <div class="card bg-dark text-white">
+        <div class="card-header bg-warning text-dark">
+          <h3 class="mb-0"><i class="fas fa-user-edit me-2"></i>Edit Musician Profile</h3>
+        </div>
+        <div class="card-body p-4">
+          <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <!-- Basic Information Section -->
+            <div class="section-header mb-4">
+              <h4 class="border-bottom border-warning pb-2">
+                <i class="fas fa-info-circle me-2"></i>Basic Information
+              </h4>
+            </div>
+            
+            <div class="row mb-3">
+              <div class="col-md-6 mb-3">
+                <label for="{{ form.stage_name.id_for_label }}" class="form-label">
+                  Stage Name
+                </label>
+                {{ form.stage_name }}
+                {% if form.stage_name.errors %}
+                  <div class="text-danger mt-1">{{ form.stage_name.errors }}</div>
+                {% endif %}
+              </div>
+              
+              <div class="col-md-6 mb-3">
+                <label for="{{ form.genre.id_for_label }}" class="form-label">
+                  Music Genre
+                </label>
+                {{ form.genre }}
+                {% if form.genre.errors %}
+                  <div class="text-danger mt-1">{{ form.genre.errors }}</div>
+                {% endif %}
+              </div>
+            </div>
+            
+            <div class="mb-3">
+              <label for="{{ form.bio.id_for_label }}" class="form-label">
+                Biography
+              </label>
+              {{ form.bio }}
+              {% if form.bio.errors %}
+                <div class="text-danger mt-1">{{ form.bio.errors }}</div>
+              {% endif %}
+              <small class="text-muted">Share your musical journey, experience, and what makes you unique.</small>
+            </div>
+            
+            <div class="mb-4">
+              <label for="{{ form.profile_image.id_for_label }}" class="form-label">
+                Profile Picture
+              </label>
+              {{ form.profile_image }}
+              {% if form.profile_image.errors %}
+                <div class="text-danger mt-1">{{ form.profile_image.errors }}</div>
+              {% endif %}
+              <small class="text-muted d-block mt-1">Upload a professional photo (square format recommended)</small>
+            </div>
+            
+            <!-- Social Media Section -->
+            <div class="section-header mb-4 mt-5">
+              <h4 class="border-bottom border-warning pb-2">
+                <i class="fas fa-share-alt me-2"></i>Social Media Links
+              </h4>
+              <p class="text-muted small mb-0">Add your social media profiles so venues can discover your music and reach more fans!</p>
+            </div>
+            
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="{{ form.instagram_url.id_for_label }}" class="form-label">
+                  <i class="fab fa-instagram me-2"></i>Instagram
+                </label>
+                {{ form.instagram_url }}
+                {% if form.instagram_url.errors %}
+                  <div class="text-danger mt-1">{{ form.instagram_url.errors }}</div>
+                {% endif %}
+              </div>
+              
+              <div class="col-md-6 mb-3">
+                <label for="{{ form.youtube_url.id_for_label }}" class="form-label">
+                  <i class="fab fa-youtube me-2"></i>YouTube
+                </label>
+                {{ form.youtube_url }}
+                {% if form.youtube_url.errors %}
+                  <div class="text-danger mt-1">{{ form.youtube_url.errors }}</div>
+                {% endif %}
+              </div>
+              
+              <div class="col-md-6 mb-3">
+                <label for="{{ form.spotify_url.id_for_label }}" class="form-label">
+                  <i class="fab fa-spotify me-2"></i>Spotify
+                </label>
+                {{ form.spotify_url }}
+                {% if form.spotify_url.errors %}
+                  <div class="text-danger mt-1">{{ form.spotify_url.errors }}</div>
+                {% endif %}
+              </div>
+              
+              <div class="col-md-6 mb-3">
+                <label for="{{ form.soundcloud_url.id_for_label }}" class="form-label">
+                  <i class="fab fa-soundcloud me-2"></i>SoundCloud
+                </label>
+                {{ form.soundcloud_url }}
+                {% if form.soundcloud_url.errors %}
+                  <div class="text-danger mt-1">{{ form.soundcloud_url.errors }}</div>
+                {% endif %}
+              </div>
+              
+              <div class="col-md-6 mb-3">
+                <label for="{{ form.tiktok_url.id_for_label }}" class="form-label">
+                  <i class="fab fa-tiktok me-2"></i>TikTok
+                </label>
+                {{ form.tiktok_url }}
+                {% if form.tiktok_url.errors %}
+                  <div class="text-danger mt-1">{{ form.tiktok_url.errors }}</div>
+                {% endif %}
+              </div>
+              
+              <div class="col-md-6 mb-3">
+                <label for="{{ form.twitter_url.id_for_label }}" class="form-label">
+                  <i class="fab fa-twitter me-2"></i>Twitter/X
+                </label>
+                {{ form.twitter_url }}
+                {% if form.twitter_url.errors %}
+                  <div class="text-danger mt-1">{{ form.twitter_url.errors }}</div>
+                {% endif %}
+              </div>
+              
+              <div class="col-md-6 mb-3">
+                <label for="{{ form.facebook_url.id_for_label }}" class="form-label">
+                  <i class="fab fa-facebook me-2"></i>Facebook
+                </label>
+                {{ form.facebook_url }}
+                {% if form.facebook_url.errors %}
+                  <div class="text-danger mt-1">{{ form.facebook_url.errors }}</div>
+                {% endif %}
+              </div>
+              
+              <div class="col-md-6 mb-3">
+                <label for="{{ form.website_url.id_for_label }}" class="form-label">
+                  <i class="fas fa-globe me-2"></i>Personal Website
+                </label>
+                {{ form.website_url }}
+                {% if form.website_url.errors %}
+                  <div class="text-danger mt-1">{{ form.website_url.errors }}</div>
+                {% endif %}
+              </div>
+            </div>
+            
+            <!-- Form Actions -->
+            <div class="d-flex gap-3 mt-4 pt-3 border-top border-secondary">
+              <button type="submit" class="btn btn-warning btn-lg">
+                <i class="fas fa-save me-2"></i>Save Changes
+              </button>
+              <a href="{% url 'musician_profile' %}" class="btn btn-outline-light btn-lg">
+                <i class="fas fa-times me-2"></i>Cancel
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
+
+<style>
+.form-control, .form-control:focus {
+  background-color: #2d2d2d;
+  border: 1px solid #444;
+  color: #fff;
+}
+
+.form-control:focus {
+  border-color: #ffc107;
+  box-shadow: 0 0 0 0.25rem rgba(255, 193, 7, 0.25);
+}
+
+.form-control::placeholder {
+  color: #888;
+}
+
+textarea.form-control {
+  min-height: 120px;
+}
+
+.section-header {
+  margin-top: 1rem;
+}
+</style>
+
+<!-- Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 {% endblock %}

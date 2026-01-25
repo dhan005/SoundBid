@@ -1,12 +1,34 @@
-{% extends "core/base.html" %}
-{% block content %}
 <div class="container py-4 text-white">
-  <h3>Place a Bid on: {{ post.title }}</h3>
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button class="btn btn-accent">Submit Bid</button>
-    <a href="{% url 'musician_dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
-  </form>
+  <h2 class="mb-3">Place a Bid</h2>
+
+  <div class="card p-4 bg-light text-dark">
+    
+    <h4>{{ post.title }}</h4>
+    <p class="mb-1"><strong>Event Date:</strong> {{ post.event_date }}</p>
+    <p class="mb-1"><strong>Vendor Budget:</strong> ${{ post.budget }}</p>
+    <p class="text-muted">{{ post.description }}</p>
+
+    <hr>
+
+    <form method="post">
+      {% csrf_token %}
+
+      <div class="mb-3">
+        {{ form.bid_amount.label_tag }}
+        {{ form.bid_amount }}
+        {% if form.bid_amount.errors %}
+          <div class="text-danger small">{{ form.bid_amount.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="mb-3">
+        {{ form.message.label_tag }}
+        {{ form.message }}
+      </div>
+
+      <button class="btn btn-accent">Submit Bid</button>
+      <a href="{% url 'musician_vendor_list' %}" class="btn btn-outline-secondary ms-2">Cancel</a>
+    </form>
+
+  </div>
 </div>
-{% endblock %}

@@ -1,0 +1,49 @@
+/* AUTH PAGE UI */
+.auth-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1a1a1a, #232323);
+    padding: 20px;
+}
+
+.auth-card {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(12px);
+    border-radius: 15px;
+    padding: 35px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+    color: white;
+}
+
+.auth-card h2 {
+    font-weight: 600;
+    margin-bottom: 20px;
+    text-align: center;
+    color: white;
+}
+
+.auth-card label {
+    color: white !important;
+}
+
+.auth-card .form-control {
+    background: rgba(255, 255, 255, 0.15);
+    border: none;
+    border-radius: 8px;
+    color: white;
+}
+
+.auth-card .form-control::placeholder {
+    color: #e0e0e0;
+}
+
+.auth-card .btn-accent {
+    width: 100%;
+    font-weight: 600;
+    padding: 10px;
+    border-radius: 8px;
+}

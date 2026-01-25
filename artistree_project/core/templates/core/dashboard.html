@@ -1,0 +1,198 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+
+<div class="container py-4 text-white">
+  <!-- Header with Welcome and User Menu -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Welcome, {{ request.user.username }}</h2>
+    
+    <!-- User Menu Dropdown -->
+    <div class="dropdown">
+      <button class="btn btn-outline-warning dropdown-toggle" type="button" id="userMenuDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="fas fa-user-circle me-2"></i>{{ request.user.username }}
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark" aria-labelledby="userMenuDropdown">
+        <li>
+          <a class="dropdown-item" href="?tab=profile">
+            <i class="fas fa-user me-2"></i>My Profile
+          </a>
+        </li>
+        {% if role == "musician" %}
+          <li>
+            <a class="dropdown-item" href="{% url 'edit_musician_profile' %}">
+              <i class="fas fa-edit me-2"></i>Edit Profile
+            </a>
+          </li>
+        {% elif role == "vendor" %}
+          <li>
+            <a class="dropdown-item" href="{% url 'edit_vendor_profile' %}">
+              <i class="fas fa-edit me-2"></i>Edit Profile
+            </a>
+          </li>
+        {% endif %}
+        <li><hr class="dropdown-divider"></li>
+        <li>
+          <a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#logoutModal">
+            <i class="fas fa-sign-out-alt me-2"></i>Logout
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+  
+  <!-- TABS -->
+  <ul class="nav nav-tabs mt-4" id="dashboardTabs">
+    <li class="nav-item">
+      <a class="nav-link {% if tab == 'profile' %}active{% endif %}"
+         href="?tab=profile">Profile</a>
+    </li>
+    {% if role == "musician" %}
+      <li class="nav-item">
+        <a class="nav-link {% if tab == 'open_posts' %}active{% endif %}"
+           href="?tab=open_posts">Open Posts</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link {% if tab == 'vendors' %}active{% endif %}"
+           href="?tab=vendors">Vendors</a>
+      </li>
+    {% elif role == "vendor" %}
+      <li class="nav-item">
+        <a class="nav-link {% if tab == 'posts' %}active{% endif %}"
+           href="?tab=posts">Your Posts</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link {% if tab == 'incoming_bids' %}active{% endif %}"
+           href="?tab=incoming_bids">Incoming Bids</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link {% if tab == 'availability' %}active{% endif %}"
+           href="?tab=availability">Availability</a>
+      </li>
+    {% endif %}
+  </ul>
+  
+  <!-- TAB CONTENT -->
+  <div class="mt-4">
+    {% if tab == "profile" %}
+      {% include "core/tabs/profile.html" %}
+    {% endif %}
+    
+    {% if role == "musician" %}
+      {% if tab == "open_posts" %}
+        {% include "core/tabs/musician_open_posts.html" %}
+      {% endif %}
+      {% if tab == "vendors" %}
+        {% include "core/tabs/musician_vendor_list.html" %}
+      {% endif %}
+    {% endif %}
+    
+    {% if role == "vendor" %}
+      {% if tab == "posts" %}
+        {% include "core/tabs/vendors_post.html" %}
+      {% endif %}
+      {% if tab == "incoming_bids" %}
+        {% include "core/tabs/vendor_incoming_bids.html" %}
+      {% endif %}
+      {% if tab == "availability" %}
+        {% include "core/tabs/vendor_availability.html" %}
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+
+<!-- Logout Confirmation Modal -->
+<div class="modal fade" id="logoutModal" tabindex="-1" aria-labelledby="logoutModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content bg-dark text-white">
+      <div class="modal-header border-danger">
+        <h5 class="modal-title" id="logoutModalLabel">
+          <i class="fas fa-sign-out-alt text-danger me-2"></i>Confirm Logout
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center py-4">
+        <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+        <p class="mb-0">Are you sure you want to logout?</p>
+      </div>
+      <div class="modal-footer border-secondary">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <i class="fas fa-times me-2"></i>Cancel
+        </button>
+        <a href="{% url 'logout_user' %}" class="btn btn-danger">
+          <i class="fas fa-sign-out-alt me-2"></i>Yes, Logout
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Tab styling */
+  .nav-tabs .nav-link {
+    color: #ffffff !important;
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-bottom: 2px solid transparent;
+    transition: all 0.3s ease;
+  }
+  
+  .nav-tabs .nav-link:hover {
+    color: #ffc107 !important;
+    border-bottom: 2px solid #ffc107;
+    background-color: rgba(255, 193, 7, 0.1);
+  }
+  
+  .nav-tabs .nav-link.active {
+    color: #ffc107 !important;
+    background-color: rgba(255, 193, 7, 0.15);
+    border-bottom: 3px solid #ffc107;
+    font-weight: 600;
+  }
+  
+  .nav-tabs {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  /* Dropdown styling */
+  .dropdown-menu-dark {
+    background-color: #2d2d2d;
+    border: 1px solid rgba(255, 193, 7, 0.3);
+  }
+
+  .dropdown-menu-dark .dropdown-item {
+    color: #fff;
+  }
+
+  .dropdown-menu-dark .dropdown-item:hover {
+    background-color: rgba(255, 193, 7, 0.2);
+    color: #ffc107;
+  }
+
+  .dropdown-menu-dark .dropdown-item.text-danger:hover {
+    background-color: rgba(220, 53, 69, 0.2);
+    color: #dc3545;
+  }
+
+  .dropdown-divider {
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  /* Modal styling */
+  .modal-content {
+    border: 2px solid rgba(220, 53, 69, 0.5);
+  }
+
+  .modal-header {
+    border-bottom: 1px solid rgba(220, 53, 69, 0.3);
+  }
+
+  .modal-footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+  }
+</style>
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+{% endblock %}

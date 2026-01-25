@@ -1,10 +1,246 @@
-{% extends "core/base.html" %}
-{% block content %}
-<div class="container mt-5 text-white">
-    <h1>{{ profile.stage_name }}</h1>
-    <img src="{{ musician.profile_image.url }}" width="200" height="200">
-    <p><strong>Genre:</strong> {{ profile.genre }}</p>
-    <p>{{ profile.bio }}</p>
-    <p><a href="{% url 'edit_musician_profile' %}" class="btn btn-warning mt-3">Edit Profile</a></p>
+<div class="container mt-5">
+  <!-- Profile Header Section -->
+  <div class="row">
+    <div class="col-lg-4 text-center mb-4">
+      <!-- Profile Image -->
+      <div class="profile-image-wrapper mb-3">
+        {% if profile.profile_image %}
+          <img src="{{ profile.profile_image.url }}" alt="{{ profile.stage_name }}" class="profile-image">
+        {% else %}
+          <div class="profile-image-placeholder">
+            <i class="fas fa-user"></i>
+          </div>
+        {% endif %}
+      </div>
+      
+      <!-- Edit Profile Button -->
+      <a href="{% url 'edit_musician_profile' %}" class="btn btn-warning btn-lg w-100 mb-3">
+        <i class="fas fa-edit me-2"></i>Edit Profile
+      </a>
+      
+      <!-- Social Media Links -->
+      <div class="social-links-card card bg-dark text-white p-3">
+        <h5 class="mb-3"><i class="fas fa-share-alt me-2"></i>Connect With Me</h5>
+        <div class="d-grid gap-2">
+          {% if profile.instagram_url %}
+            <a href="{{ profile.instagram_url }}" target="_blank" class="btn btn-outline-light social-btn instagram-btn">
+              <i class="fab fa-instagram me-2"></i>Instagram
+            </a>
+          {% endif %}
+          
+          {% if profile.youtube_url %}
+            <a href="{{ profile.youtube_url }}" target="_blank" class="btn btn-outline-light social-btn youtube-btn">
+              <i class="fab fa-youtube me-2"></i>YouTube
+            </a>
+          {% endif %}
+          
+          {% if profile.spotify_url %}
+            <a href="{{ profile.spotify_url }}" target="_blank" class="btn btn-outline-light social-btn spotify-btn">
+              <i class="fab fa-spotify me-2"></i>Spotify
+            </a>
+          {% endif %}
+          
+          {% if profile.soundcloud_url %}
+            <a href="{{ profile.soundcloud_url }}" target="_blank" class="btn btn-outline-light social-btn soundcloud-btn">
+              <i class="fab fa-soundcloud me-2"></i>SoundCloud
+            </a>
+          {% endif %}
+          
+          {% if profile.tiktok_url %}
+            <a href="{{ profile.tiktok_url }}" target="_blank" class="btn btn-outline-light social-btn tiktok-btn">
+              <i class="fab fa-tiktok me-2"></i>TikTok
+            </a>
+          {% endif %}
+          
+          {% if profile.twitter_url %}
+            <a href="{{ profile.twitter_url }}" target="_blank" class="btn btn-outline-light social-btn twitter-btn">
+              <i class="fab fa-twitter me-2"></i>Twitter/X
+            </a>
+          {% endif %}
+          
+          {% if profile.facebook_url %}
+            <a href="{{ profile.facebook_url }}" target="_blank" class="btn btn-outline-light social-btn facebook-btn">
+              <i class="fab fa-facebook me-2"></i>Facebook
+            </a>
+          {% endif %}
+          
+          {% if profile.website_url %}
+            <a href="{{ profile.website_url }}" target="_blank" class="btn btn-outline-light social-btn website-btn">
+              <i class="fas fa-globe me-2"></i>Website
+            </a>
+          {% endif %}
+          
+          {% if not profile.instagram_url and not profile.youtube_url and not profile.spotify_url and not profile.soundcloud_url and not profile.tiktok_url and not profile.twitter_url and not profile.facebook_url and not profile.website_url %}
+            <p class="text-muted small mb-0">No social media links added yet. Click "Edit Profile" to add them!</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-lg-8">
+      <!-- Profile Info Card -->
+      <div class="card bg-dark text-white mb-4">
+        <div class="card-body">
+          <h1 class="display-4 mb-3">{{ profile.stage_name }}</h1>
+          
+          <div class="mb-3">
+            {% if profile.genre %}
+              <span class="badge bg-primary fs-6">
+                <i class="fas fa-music me-1"></i>{{ profile.genre }}
+              </span>
+            {% endif %}
+          </div>
+          
+          <hr class="border-secondary">
+          
+          <h5 class="mb-3"><i class="fas fa-info-circle me-2"></i>About</h5>
+          {% if profile.bio %}
+            <p class="lead">{{ profile.bio }}</p>
+          {% else %}
+            <p class="text-muted">No bio added yet. Add one in your profile settings!</p>
+          {% endif %}
+        </div>
+      </div>
+      
+      <!-- Stats Card (optional - you can remove if you don't have these stats) -->
+      <div class="row g-3">
+        <div class="col-md-4">
+          <div class="card bg-dark text-white text-center stat-card">
+            <div class="card-body">
+              <i class="fas fa-file-alt fa-2x mb-2 text-primary"></i>
+              <h3 class="mb-0">{{ total_bids|default:0 }}</h3>
+              <p class="text-muted mb-0">Total Bids</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card bg-dark text-white text-center stat-card">
+            <div class="card-body">
+              <i class="fas fa-check-circle fa-2x mb-2 text-success"></i>
+              <h3 class="mb-0">{{ accepted_bids|default:0 }}</h3>
+              <p class="text-muted mb-0">Accepted</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card bg-dark text-white text-center stat-card">
+            <div class="card-body">
+              <i class="fas fa-calendar-check fa-2x mb-2 text-warning"></i>
+              <h3 class="mb-0">{{ upcoming_gigs|default:0 }}</h3>
+              <p class="text-muted mb-0">Upcoming Gigs</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
-{% endblock %}
+
+<style>
+.profile-image-wrapper {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  margin: 0 auto;
+}
+
+.profile-image {
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid #ffc107;
+  box-shadow: 0 0 20px rgba(255, 193, 7, 0.3);
+}
+
+.profile-image-placeholder {
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 4px solid #ffc107;
+  box-shadow: 0 0 20px rgba(255, 193, 7, 0.3);
+}
+
+.profile-image-placeholder i {
+  font-size: 80px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.social-links-card {
+  border: 1px solid rgba(255, 193, 7, 0.3);
+  border-radius: 10px;
+}
+
+.social-btn {
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  transition: all 0.3s ease;
+  text-align: left;
+}
+
+.social-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+.instagram-btn:hover {
+  background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+  border-color: #bc1888;
+}
+
+.youtube-btn:hover {
+  background-color: #FF0000;
+  border-color: #FF0000;
+}
+
+.spotify-btn:hover {
+  background-color: #1DB954;
+  border-color: #1DB954;
+}
+
+.soundcloud-btn:hover {
+  background-color: #ff5500;
+  border-color: #ff5500;
+}
+
+.tiktok-btn:hover {
+  background-color: #000000;
+  border-color: #fe2c55;
+}
+
+.twitter-btn:hover {
+  background-color: #1DA1F2;
+  border-color: #1DA1F2;
+}
+
+.facebook-btn:hover {
+  background-color: #1877F2;
+  border-color: #1877F2;
+}
+
+.website-btn:hover {
+  background-color: #6c757d;
+  border-color: #6c757d;
+}
+
+.stat-card {
+  border: 1px solid rgba(255, 193, 7, 0.3);
+  border-radius: 10px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 16px rgba(255, 193, 7, 0.2);
+}
+
+.card {
+  border-radius: 10px;
+}
+</style>
+
+<!-- Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">

@@ -1,0 +1,261 @@
+<div class="vendors-container">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="text-white mb-0">
+      <i class="fas fa-building me-2"></i>Available Vendor Posts
+    </h3>
+    <span class="badge bg-warning text-dark fs-6">{{ posts|length }} Posts</span>
+  </div>
+
+  <!-- FILTERS + SEARCH BAR -->
+  <form method="GET" class="card bg-dark text-white p-3 mb-4 filter-form">
+    <div class="row g-3">
+      <div class="col-md-3">
+        <label class="form-label small text-muted">Search</label>
+        <input type="text" name="search" class="form-control" placeholder="Search title..."
+               value="{{ search }}">
+      </div>
+
+      <div class="col-md-2">
+        <label class="form-label small text-muted">Min Budget</label>
+        <input type="number" step="0.01" name="budget_min" class="form-control"
+               placeholder="Min $" value="{{ budget_min }}">
+      </div>
+
+      <div class="col-md-2">
+        <label class="form-label small text-muted">Max Budget</label>
+        <input type="number" step="0.01" name="budget_max" class="form-control"
+               placeholder="Max $" value="{{ budget_max }}">
+      </div>
+
+      <div class="col-md-2">
+        <label class="form-label small text-muted">Location</label>
+        <input type="text" name="location" class="form-control"
+               placeholder="Location" value="{{ location }}">
+      </div>
+
+      <div class="col-md-2">
+        <label class="form-label small text-muted">Event Date</label>
+        <input type="date" name="event_date" class="form-control"
+               value="{{ event_date }}">
+      </div>
+
+      <div class="col-md-1 d-flex align-items-end">
+        <button class="btn btn-warning w-100">
+          <i class="fas fa-filter"></i>
+        </button>
+      </div>
+    </div>
+    
+    <!-- Keep the tab parameter when filtering -->
+    <input type="hidden" name="tab" value="vendors">
+  </form>
+
+  <!-- POSTS LIST -->
+  {% if posts %}
+    <div class="row g-4">
+      {% for post in posts %}
+        <div class="col-md-6">
+          <div class="card bg-dark text-white h-100 vendor-post-card">
+            <div class="card-body d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-start mb-3">
+                <h5 class="card-title mb-0">{{ post.title }}</h5>
+                <a href="{% url 'vendor_profile' post.vendor.id %}" class="btn btn-sm btn-outline-warning">
+                  <i class="fas fa-building me-1"></i>Vendor
+                </a>
+              </div>
+
+              <p class="card-text text-muted flex-grow-1">
+                {{ post.description|truncatechars:150 }}
+              </p>
+
+              <div class="post-info mb-3">
+                <div class="info-item mb-2">
+                  <i class="fas fa-calendar-alt text-warning me-2"></i>
+                  <strong>Date:</strong> {{ post.event_date|date:"M d, Y" }}
+                </div>
+                <div class="info-item mb-2">
+                  <i class="fas fa-dollar-sign text-warning me-2"></i>
+                  <strong>Budget:</strong> <span class="text-success">${{ post.budget }}</span>
+                </div>
+                <div class="info-item mb-2">
+                  <i class="fas fa-map-marker-alt text-warning me-2"></i>
+                  <strong>Location:</strong> {{ post.location|default:"N/A" }}
+                </div>
+              </div>
+
+              {% if post.id in bids_by_post %}
+                <!-- Already bid -->
+                <div class="alert alert-info p-2 mb-2">
+                  <i class="fas fa-info-circle me-1"></i>
+                  <strong>Your Bid:</strong> ${{ bids_by_post.post.id.bid_amount }}
+                  <br>
+                  <strong>Status:</strong> 
+                  {% if bids_by_post.post.id.status == 'accepted' %}
+                    <span class="badge bg-success">Accepted</span>
+                  {% elif bids_by_post.post.id.status == 'rejected' %}
+                    <span class="badge bg-danger">Rejected</span>
+                  {% else %}
+                    <span class="badge bg-warning text-dark">Pending</span>
+                  {% endif %}
+                </div>
+                <button class="btn btn-secondary w-100 mt-auto" disabled>
+                  <i class="fas fa-check-circle me-2"></i>Bid Submitted
+                </button>
+              {% else %}
+                <button class="btn btn-warning w-100 mt-auto" data-bs-toggle="modal" data-bs-target="#bidModal{{ post.id }}">
+                  <i class="fas fa-hand-paper me-2"></i>Place Bid
+                </button>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <!-- BID MODAL for each post -->
+        {% if post.id not in bids_by_post %}
+        <div class="modal fade" id="bidModal{{ post.id }}" tabindex="-1" aria-labelledby="bidModalLabel{{ post.id }}" aria-hidden="true">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark text-white">
+              <div class="modal-header border-warning">
+                <h5 class="modal-title" id="bidModalLabel{{ post.id }}">
+                  <i class="fas fa-hand-paper text-warning me-2"></i>Place Bid - {{ post.title }}
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+              </div>
+              <div class="modal-body">
+                <!-- Post Details Summary -->
+                <div class="post-summary mb-4 p-3 bg-secondary rounded">
+                  <div class="mb-2">
+                    <i class="fas fa-calendar-alt text-warning me-2"></i>
+                    <strong>Event Date:</strong> {{ post.event_date|date:"M d, Y" }}
+                  </div>
+                  <div class="mb-2">
+                    <i class="fas fa-dollar-sign text-warning me-2"></i>
+                    <strong>Vendor Budget:</strong> <span class="text-success">${{ post.budget }}</span>
+                  </div>
+                  <div>
+                    <i class="fas fa-map-marker-alt text-warning me-2"></i>
+                    <strong>Location:</strong> {{ post.location|default:"N/A" }}
+                  </div>
+                </div>
+
+                <!-- Bid Form -->
+                <form method="POST" action="{% url 'submit_bid' post.id %}">
+                  {% csrf_token %}
+                  
+                  <div class="mb-3">
+                    <label for="bid_amount{{ post.id }}" class="form-label">
+                      <i class="fas fa-money-bill-wave me-1"></i>Your Bid Amount ($)
+                    </label>
+                    <input type="number" step="0.01" class="form-control" id="bid_amount{{ post.id }}" 
+                           name="bid_amount" value="{{ post.budget }}" required min="0">
+                    <small class="text-muted">Suggested: ${{ post.budget }}</small>
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="notes{{ post.id }}" class="form-label">
+                      <i class="fas fa-sticky-note me-1"></i>Additional Notes (Optional)
+                    </label>
+                    <textarea class="form-control" id="notes{{ post.id }}" name="notes" rows="3" 
+                              placeholder="Tell the vendor why you're the perfect fit..."></textarea>
+                  </div>
+
+                  <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-warning flex-grow-1">
+                      <i class="fas fa-paper-plane me-2"></i>Submit Bid
+                    </button>
+                    <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card bg-dark text-white text-center py-5">
+      <div class="card-body">
+        <i class="fas fa-search fa-4x text-muted mb-3"></i>
+        <h4 class="text-muted">No Posts Found</h4>
+        <p class="text-muted">Try adjusting your filters or check back later for new opportunities!</p>
+      </div>
+    </div>
+  {% endif %}
+</div>
+
+<style>
+.filter-form {
+  border: 1px solid rgba(255, 193, 7, 0.3);
+  border-radius: 10px;
+}
+
+.filter-form .form-control,
+.filter-form .form-control:focus {
+  background-color: #2d2d2d;
+  border: 1px solid #444;
+  color: #fff;
+}
+
+.filter-form .form-control:focus {
+  border-color: #ffc107;
+  box-shadow: 0 0 0 0.25rem rgba(255, 193, 7, 0.25);
+}
+
+.vendor-post-card {
+  border: 1px solid rgba(255, 193, 7, 0.3);
+  border-radius: 10px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.vendor-post-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 16px rgba(255, 193, 7, 0.2);
+  border-color: #ffc107;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  font-size: 0.9rem;
+}
+
+.info-item i {
+  width: 20px;
+}
+
+.alert-info {
+  background-color: rgba(13, 110, 253, 0.1);
+  border: 1px solid rgba(13, 110, 253, 0.3);
+  color: #fff;
+}
+
+/* Modal Styling */
+.modal-content {
+  border: 2px solid rgba(255, 193, 7, 0.5);
+}
+
+.modal-header {
+  border-bottom: 1px solid rgba(255, 193, 7, 0.3);
+}
+
+.modal-body .form-control {
+  background-color: #2d2d2d;
+  border: 1px solid #444;
+  color: #fff;
+}
+
+.modal-body .form-control:focus {
+  border-color: #ffc107;
+  box-shadow: 0 0 0 0.25rem rgba(255, 193, 7, 0.25);
+}
+
+.post-summary {
+  border-left: 3px solid #ffc107;
+}
+</style>
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">

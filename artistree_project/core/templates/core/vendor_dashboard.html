@@ -1,5 +1,3 @@
-{% extends "core/base.html" %}
-{% block content %}
 <div class="container py-4 text-white">
   <div class="d-flex justify-content-between align-items-center">
     <h2>Vendor Dashboard — {{ vendor.company_name }}</h2>
@@ -8,61 +6,102 @@
 
   <h4 class="mt-4">Dashboard Insights</h4>
 
-<div class="row mb-4">
-  <div class="col-md-6">
-    <div class="card p-3 bg-light text-dark">
-      <h5>Bids Per Post</h5>
-      <canvas id="bidsPerPostChart"></canvas>
+  <div class="row mb-4">
+    <div class="col-md-6">
+      <div class="card p-3 bg-light text-dark">
+        <h5>Bids Per Post</h5>
+        <canvas id="bidsPerPostChart"></canvas>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card p-3 bg-light text-dark">
+        <h5>Posts Created (Last 6 Months)</h5>
+        <canvas id="monthlyPostsChart"></canvas>
+      </div>
     </div>
   </div>
 
-  <div class="col-md-6">
-    <div class="card p-3 bg-light text-dark">
-      <h5>Posts Created (Last 6 Months)</h5>
-      <canvas id="monthlyPostsChart"></canvas>
-    </div>
+  {{ post_titles|json_script:"postTitles" }}
+  {{ bid_counts|json_script:"bidCounts" }}
+  {{ monthly_labels|json_script:"monthlyLabels" }}
+  {{ monthly_values|json_script:"monthlyValues" }}
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+  const postTitles = JSON.parse(document.getElementById('postTitles').textContent);
+  const bidCounts = JSON.parse(document.getElementById('bidCounts').textContent);
+  const monthlyLabels = JSON.parse(document.getElementById('monthlyLabels').textContent);
+  const monthlyValues = JSON.parse(document.getElementById('monthlyValues').textContent);
+
+  // Bar Chart – Bids Per Post
+  new Chart(document.getElementById('bidsPerPostChart'), {
+      type: 'bar',
+      data: {
+          labels: postTitles,
+          datasets: [{
+              label: 'Bids',
+              data: bidCounts,
+              backgroundColor: 'rgba(54, 162, 235, 0.6)',
+          }]
+      }
+  });
+
+  // Line Chart – Monthly Posts
+  new Chart(document.getElementById('monthlyPostsChart'), {
+      type: 'line',
+      data: {
+          labels: monthlyLabels,
+          datasets: [{
+              label: 'Posts Created',
+              data: monthlyValues,
+              borderWidth: 2,
+              tension: 0.4
+          }]
+      }
+  });
+  </script>
+
+  <h4 class="mt-5">Availability Calendar</h4>
+
+  <div class="card p-3 bg-light text-dark mb-4">
+    <h5 class="text-center">{{ month_name }} {{ year }}</h5>
+
+    <table class="table table-bordered text-center">
+      <thead>
+        <tr class="table-secondary">
+          <th>Sun</th>
+          <th>Mon</th>
+          <th>Tue</th>
+          <th>Wed</th>
+          <th>Thu</th>
+          <th>Fri</th>
+          <th>Sat</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for week in calendar_data %}
+        <tr>
+          {% for day in week %}
+          <td class="{% if not day.in_month %}bg-secondary text-muted{% endif %}"
+              style="vertical-align: middle; height: 80px;">
+
+            <strong>{{ day.date.day }}</strong>
+
+            {% if day.is_available == True %}
+              <div class="badge bg-success mt-2">Available</div>
+            {% elif day.is_available == False %}
+              <div class="badge bg-danger mt-2">Busy</div>
+            {% else %}
+              <div class="badge bg-secondary mt-2">N/A</div>
+            {% endif %}
+
+          </td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
   </div>
 </div>
-
-{{ post_titles|json_script:"postTitles" }}
-{{ bid_counts|json_script:"bidCounts" }}
-{{ monthly_labels|json_script:"monthlyLabels" }}
-{{ monthly_values|json_script:"monthlyValues" }}
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-<script>
-const postTitles = JSON.parse(document.getElementById('postTitles').textContent);
-const bidCounts = JSON.parse(document.getElementById('bidCounts').textContent);
-const monthlyLabels = JSON.parse(document.getElementById('monthlyLabels').textContent);
-const monthlyValues = JSON.parse(document.getElementById('monthlyValues').textContent);
-
-// Bar Chart – Bids Per Post
-new Chart(document.getElementById('bidsPerPostChart'), {
-    type: 'bar',
-    data: {
-        labels: postTitles,
-        datasets: [{
-            label: 'Bids',
-            data: bidCounts,
-            backgroundColor: 'rgba(54, 162, 235, 0.6)',
-        }]
-    }
-});
-
-// Line Chart – Monthly Posts
-new Chart(document.getElementById('monthlyPostsChart'), {
-    type: 'line',
-    data: {
-        labels: monthlyLabels,
-        datasets: [{
-            label: 'Posts Created',
-            data: monthlyValues,
-            borderWidth: 2,
-            tension: 0.4
-        }]
-    }
-});
-</script>
-
-{% endblock %}

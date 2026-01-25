@@ -1,0 +1,6 @@
+
+{% if role == "musician" %}
+    {% include "core/musician_profile.html" %}
+{% else %}
+    {% include "core/vendor_profile.html" %}
+{% endif %}

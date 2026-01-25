@@ -4,13 +4,14 @@ from django.contrib.auth import authenticate, login, logout
 from django.shortcuts import render, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from .models import Musician,Vendor, VenuePost, Musician, Bid, Availability
-from .forms import MusicianProfileForm, VendorProfileForm,VenuePostForm, BidForm, AvailabilityForm
+from .forms import MusicianProfileForm, VendorProfileForm,VenuePostForm, BidForm, VendorAvailabilityForm
 from django.contrib import messages
 from django.utils import timezone
 from datetime import date
 from .decorators import musician_required, vendor_required
 from django.db.models import Count
 from django.utils.timezone import now
+import calendar
 
 
 
@@ -27,7 +28,13 @@ def about(request):
 
 
 def vendors(request):
-    return render(request, "core/vendors.html")
+    # Get all vendors with their availability dates
+    vendors_list = Vendor.objects.all().prefetch_related('availabilities')
+    
+    context = {
+        'vendors': vendors_list,
+    }
+    return render(request, "core/vendors.html", context)
 
 
 
@@ -53,8 +60,8 @@ def signup(request):
                 Vendor.objects.create(user=user, business_name=user.username)
             login(request, user)
             if user_type == "artist":
-                return redirect("musician_dashboard")
-            return redirect("vendor_dashboard")
+                return redirect("dashboard")
+            return redirect("dashboard")
     else:
         form = SignupForm()
     return render(request, "core/signup.html", {"form": form})
@@ -84,7 +91,17 @@ def login_view(request):
     return render(request, "core/login.html", {"form": form})
 
 
+@login_required 
+def logout_page(request): 
+    return render(request, 'core/logout_page.html')
 
+def logout_user(request): 
+    logout(request)
+    messages.success(request, "You have been logged out successfully.")
+    return redirect("logout_success")
+
+def logout_success(request):
+    return render(request, 'core/logout_success.html')
 
 
 @login_required
@@ -93,11 +110,11 @@ def role_redirect(request):
 
     # Check if user has a related Vendor object
     if hasattr(user, 'vendor'):
-        return redirect('vendor_profile')  # your vendor page
+        return redirect('dashboard')  # unified dashboard page
 
     # Check if user has a related Musician object
     elif hasattr(user, 'musician'):
-        return redirect('musician_profile')  # your musician page
+        return redirect('dashboard')  # your musician page
 
     else:
         # fallback if no profile exists
@@ -113,7 +130,8 @@ def vendor(request):
     profile = get_object_or_404(Vendor, user=request.user)
     return render(request, "core/vendor_profile.html", {"profile": profile})
 
-#edit profile pages 
+
+#edit profile page
 @login_required
 def edit_musician_profile(request):
     profile = get_object_or_404(Musician, user=request.user)
@@ -122,12 +140,16 @@ def edit_musician_profile(request):
         form = MusicianProfileForm(request.POST, request.FILES, instance=profile)
         if form.is_valid():
             form.save()
+            messages.success(request, "Profile updated successfully!")
             return redirect("musician_profile")
+        else:
+            # Add this to see what errors are happening
+            messages.error(request, "Please correct the errors below.")
+            print("Form errors:", form.errors)  # This will show in console
     else:
         form = MusicianProfileForm(instance=profile)
 
     return render(request, "core/edit_musician_profile.html", {"form": form})
-
 
 @login_required
 def edit_vendor_profile(request):
@@ -144,8 +166,43 @@ def edit_vendor_profile(request):
     return render(request, "core/edit_vendor_profile.html", {"form": form})
 
 
+
+
 ###### users dashboard and information
 
+@login_required
+def dashboard(request):
+    user = request.user
+    tab = request.GET.get("tab", "profile")  # default tab
+
+    context = {
+        "tab": tab,
+        "hide_navbar": True  # Add this line to hide the base navbar
+    }
+
+    # --- Musician User ---
+    if hasattr(user, "musician"):
+        musician = user.musician
+        context["role"] = "musician"
+        context["profile"] = musician
+
+        context["open_posts"] = VenuePost.objects.filter(is_open=True).order_by("event_date")
+        context["my_bids"] = musician.bids.select_related("venue_post").order_by("-timestamp")
+
+    # --- Vendor User ---
+    elif hasattr(user, "vendor"):
+        vendor = user.vendor
+        context["role"] = "vendor"
+        context["profile"] = vendor
+
+        context["posts"] = vendor.posts.order_by("-created_at")
+        context["incoming_bids"] = Bid.objects.filter(venue_post__vendor=vendor).order_by("-timestamp")
+        context["availabilities"] = vendor.availabilities.order_by("date")[:30]
+
+    return render(request, "core/dashboard.html", context)
+
+
+#need to remove these laters for musician_dashboard and vendor_dashboard
 @login_required
 @musician_required
 def musician_dashboard(request):
@@ -226,36 +283,118 @@ def musician_dashboard(request):
 def submit_bid(request, post_id):
     musician = request.user.musician
     post = get_object_or_404(VenuePost, id=post_id)
-    # prevent double-bid by same musician on same post (optional)
+
+    # Prevent duplicate bids
     existing = Bid.objects.filter(musician=musician, venue_post=post).first()
     if existing:
         messages.error(request, "You already placed a bid on this post.")
-        return redirect("musician_dashboard")
+        return redirect("/dashboard/?tab=vendors")
 
     if request.method == "POST":
-        form = BidForm(request.POST)
+        form = BidForm(request.POST, post=post)
         if form.is_valid():
             bid = form.save(commit=False)
             bid.musician = musician
             bid.venue_post = post
             bid.save()
-            messages.success(request, "Bid submitted!")
-            return redirect("musician_dashboard")
+            messages.success(request, "Bid submitted successfully!")
+            # Redirect back to vendors tab in dashboard
+            return redirect("/dashboard/?tab=vendors")
     else:
-        form = BidForm(initial={"bid_amount": post.budget})
-    return render(request, "core/submit_bid.html", {"form": form, "post": post})
+        # For GET requests, render the standalone form page (fallback)
+        form = BidForm(post=post, initial={"bid_amount": post.budget})
+
+    return render(request, "core/submit_bid.html", {
+        "form": form,
+        "post": post,
+    })
 
 @login_required
 @vendor_required
 def vendor_dashboard(request):
     vendor = request.user.vendor
+
     posts = vendor.posts.order_by("-created_at")
     incoming_bids = Bid.objects.filter(venue_post__vendor=vendor).order_by("-timestamp")
     availabilities = vendor.availabilities.filter(date__gte=date.today()).order_by("date")[:30]
-    return render(request, "core/vendor_dashboard.html", {
-        "vendor": vendor, "posts": posts, "incoming_bids": incoming_bids, "availabilities": availabilities
-    })
 
+    # ============================================
+    # Existing dashboard logic (KEEP EVERYTHING)
+    # ============================================
+    post_titles = []
+    bid_counts = []
+
+    for p in posts:
+        post_titles.append(p.title)
+        bid_counts.append(p.bids.count())
+
+    monthly_labels = []
+    monthly_values = []
+
+    today = now().date()
+    current_year = today.year
+    current_month = today.month
+
+    for i in range(6):
+        month = current_month - i
+        year = current_year
+        if month <= 0:
+            month += 12
+            year -= 1
+        label = now().replace(year=year, month=month, day=1).strftime("%b")
+        monthly_labels.append(label)
+        monthly_values.append(
+            posts.filter(created_at__year=year, created_at__month=month).count()
+        )
+
+    monthly_labels.reverse()
+    monthly_values.reverse()
+
+    # ============================================
+    # NEW — FULL CALENDAR GENERATOR
+    # ============================================
+    cal = calendar.Calendar()
+    year = today.year
+    month = today.month
+
+    month_days = cal.monthdatescalendar(year, month)
+
+    # Build availability dictionary for quicker access
+    vendor_dates = {
+        a.date: a.is_available for a in vendor.availabilities.all()
+    }
+
+    # Attach availability flags into calendar grid
+    calendar_data = []
+    for week in month_days:
+        week_row = []
+        for d in week:
+            week_row.append({
+                "date": d,
+                "in_month": d.month == month,
+                "is_available": vendor_dates.get(d, None),
+            })
+        calendar_data.append(week_row)
+
+    return render(
+        request,
+        "core/vendor_dashboard.html",
+        {
+            "vendor": vendor,
+            "posts": posts,
+            "incoming_bids": incoming_bids,
+            "availabilities": availabilities,
+            "post_titles": post_titles,
+            "bid_counts": bid_counts,
+            "monthly_labels": monthly_labels,
+            "monthly_values": monthly_values,
+
+            # NEW calendar data
+            "calendar_data": calendar_data,
+            "month_name": calendar.month_name[month],
+            "year": year,
+        },
+    )
 @login_required
 @vendor_required
 def create_post(request):
@@ -295,17 +434,89 @@ def manage_bid(request, bid_id):
 
 @login_required
 @vendor_required
-def availability_manage(request):
+def vendor_availability(request):
     vendor = request.user.vendor
+
     if request.method == "POST":
-        form = AvailabilityForm(request.POST)
+        form = VendorAvailabilityForm(request.POST)
         if form.is_valid():
-            av = form.save(commit=False)
-            av.vendor = vendor
-            av.save()
-            messages.success(request, "Availability updated.")
-            return redirect("availability_manage")
+            availability = form.save(commit=False)
+            availability.vendor = vendor
+            availability.save()
+            messages.success(request, "Availability added!")
+            return redirect("/dashboard/?tab=availability")  # Redirect to availability tab
     else:
-        form = AvailabilityForm()
-    availabilities = vendor.availabilities.order_by("-date")[:60]
-    return render(request, "core/availability_manage.html", {"form": form, "availabilities": availabilities})
+        form = VendorAvailabilityForm()
+
+    # All dates this vendor has added - FIXED: Changed VendorAvailability to Availability
+    availabilities = Availability.objects.filter(vendor=vendor).order_by("date")
+
+    return render(request, "core/tabs/vendor_availability.html", {
+        "form": form,
+        "availabilities": availabilities,
+    })
+
+
+#musician view navigation
+@login_required
+def musician_vendor_list(request):
+    musician = request.user.musician
+
+    # All open posts
+    posts = VenuePost.objects.filter(is_open=True,
+                                     event_date__gte=timezone.now().date()).order_by("-created_at")
+
+    # FILTERS
+    search = request.GET.get("search", "")
+    budget_min = request.GET.get("budget_min")
+    budget_max = request.GET.get("budget_max")
+    location = request.GET.get("location")
+    event_date = request.GET.get("event_date")
+
+    if search:
+        posts = posts.filter(title__icontains=search)
+
+    if budget_min:
+        posts = posts.filter(budget__gte=budget_min)
+
+    if budget_max:
+        posts = posts.filter(budget__lte=budget_max)
+
+    if location:
+        posts = posts.filter(location__icontains=location)
+
+    if event_date:
+        posts = posts.filter(event_date=event_date)
+
+    # BIDS by the musician (to show & prevent duplicates)
+    musician_bids = Bid.objects.filter(musician=musician)
+    bids_by_post = {bid.venue_post.id: bid for bid in musician_bids}
+
+    return render(request, "core/musician_vendor_list.html", {
+        "posts": posts,
+        "bids_by_post": bids_by_post,  # dict → easy lookup
+        "search": search,
+        "budget_min": budget_min,
+        "budget_max": budget_max,
+        "location": location,
+        "event_date": event_date,
+    })
+
+#vendor profile
+def vendor_profile(request, vendor_id):
+    vendor = get_object_or_404(Vendor, id=vendor_id)
+    vendor_posts = VenuePost.objects.filter(vendor=vendor)
+
+    return render(request, "core/vendor_profile.html", {
+        "vendor": vendor,
+        "profile": vendor,  # Add this line
+        "vendor_posts": vendor_posts,
+    })
+
+@login_required
+@vendor_required
+def delete_availability(request, availability_id):
+    availability = get_object_or_404(Availability, id=availability_id, vendor=request.user.vendor)
+    availability.delete()
+    messages.success(request, "Availability removed.")
+    return redirect("vendor_dashboard")

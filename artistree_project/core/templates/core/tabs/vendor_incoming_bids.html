@@ -1,0 +1,138 @@
+<div class="bids-container">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="text-white mb-0">
+      <i class="fas fa-handshake me-2"></i>Your Bids
+    </h3>
+    <span class="badge bg-info text-dark fs-6">{{ my_bids|length }} Total</span>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="row g-3 mb-4">
+    {% with pending=my_bids|length accepted=0 rejected=0 %}
+      <div class="col-md-4">
+        <div class="card bg-dark text-white text-center stat-card">
+          <div class="card-body">
+            <i class="fas fa-clock fa-2x mb-2 text-warning"></i>
+            <h3 class="mb-0">{{ pending }}</h3>
+            <p class="text-muted mb-0">Pending</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card bg-dark text-white text-center stat-card">
+          <div class="card-body">
+            <i class="fas fa-check-circle fa-2x mb-2 text-success"></i>
+            <h3 class="mb-0">{{ accepted }}</h3>
+            <p class="text-muted mb-0">Accepted</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card bg-dark text-white text-center stat-card">
+          <div class="card-body">
+            <i class="fas fa-times-circle fa-2x mb-2 text-danger"></i>
+            <h3 class="mb-0">{{ rejected }}</h3>
+            <p class="text-muted mb-0">Rejected</p>
+          </div>
+        </div>
+      </div>
+    {% endwith %}
+  </div>
+
+  <!-- Bids List -->
+  {% if my_bids %}
+    <div class="bids-list">
+      {% for bid in my_bids %}
+        <div class="card bg-dark text-white mb-3 bid-card">
+          <div class="card-body">
+            <div class="row align-items-center">
+              <div class="col-md-8">
+                <h5 class="mb-2">
+                  <i class="fas fa-music text-warning me-2"></i>
+                  {{ bid.venue_post.title }}
+                </h5>
+                <div class="bid-details">
+                  <span class="me-3">
+                    <i class="fas fa-calendar text-muted me-1"></i>
+                    {{ bid.venue_post.event_date|date:"M d, Y" }}
+                  </span>
+                  <span class="me-3">
+                    <i class="fas fa-dollar-sign text-muted me-1"></i>
+                    <strong class="text-success">${{ bid.bid_amount }}</strong>
+                  </span>
+                  <span>
+                    <i class="fas fa-clock text-muted me-1"></i>
+                    {{ bid.timestamp|date:"M d, Y" }}
+                  </span>
+                </div>
+                {% if bid.notes %}
+                  <p class="text-muted small mt-2 mb-0">
+                    <i class="fas fa-sticky-note me-1"></i>
+                    {{ bid.notes|truncatechars:100 }}
+                  </p>
+                {% endif %}
+              </div>
+              <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                {% if bid.status == 'accepted' %}
+                  <span class="badge bg-success fs-6 px-3 py-2">
+                    <i class="fas fa-check me-1"></i>Accepted
+                  </span>
+                {% elif bid.status == 'rejected' %}
+                  <span class="badge bg-danger fs-6 px-3 py-2">
+                    <i class="fas fa-times me-1"></i>Rejected
+                  </span>
+                {% else %}
+                  <span class="badge bg-warning text-dark fs-6 px-3 py-2">
+                    <i class="fas fa-hourglass-half me-1"></i>Pending
+                  </span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card bg-dark text-white text-center py-5">
+      <div class="card-body">
+        <i class="fas fa-inbox fa-4x text-muted mb-3"></i>
+        <h4 class="text-muted">No Bids Yet</h4>
+        <p class="text-muted mb-3">Start placing bids on open venue posts!</p>
+        <a href="?tab=open_posts" class="btn btn-warning">
+          <i class="fas fa-search me-2"></i>Browse Open Posts
+        </a>
+      </div>
+    </div>
+  {% endif %}
+</div>
+
+<style>
+.stat-card {
+  border: 1px solid rgba(255, 193, 7, 0.3);
+  border-radius: 10px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 16px rgba(255, 193, 7, 0.2);
+}
+
+.bid-card {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  transition: all 0.3s ease;
+}
+
+.bid-card:hover {
+  border-color: #ffc107;
+  box-shadow: 0 4px 12px rgba(255, 193, 7, 0.15);
+}
+
+.bid-details {
+  font-size: 0.9rem;
+}
+</style>
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">

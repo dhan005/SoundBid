@@ -1,5 +1,5 @@
 from django import forms
-from .models import VenuePost, Bid, Availability, Musician, Vendor
+from .models import VenuePost, Bid, Availability, Musician, Vendor,AvailabilityBid
 from django.contrib.auth.models import User
 
 
@@ -169,3 +169,20 @@ class BidForm(forms.ModelForm):
                 raise forms.ValidationError(f"Your bid cannot exceed the vendor's posted budget (${self.post.budget}).")
 
         return amount
+    
+#availbility bid form 
+class AvailabilityBidForm(forms.ModelForm): 
+    class Meta:
+        model = AvailabilityBid
+        fields = ['message']
+        widgets = {
+            'message': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 3,
+                'maxlength': 200,
+                'placeholder': 'Optional: Tell the vendor why you\'re interested (max 200 characters)...'
+            }),
+        }
+        labels = {
+            'message': 'Message to Vendor',
+        }

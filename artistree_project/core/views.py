@@ -3,8 +3,8 @@ from .forms import SignupForm, LoginForm
 from django.contrib.auth import authenticate, login, logout
 from django.shortcuts import render, get_object_or_404
 from django.contrib.auth.decorators import login_required
-from .models import Musician,Vendor, VenuePost, Musician, Bid, Availability
-from .forms import MusicianProfileForm, VendorProfileForm,VenuePostForm, BidForm, VendorAvailabilityForm
+from .models import Musician,Vendor, VenuePost, Musician, Bid, Availability, AvailabilityBid
+from .forms import MusicianProfileForm, VendorProfileForm,VenuePostForm, BidForm, VendorAvailabilityForm, AvailabilityBidForm
 from django.contrib import messages
 from django.utils import timezone
 from datetime import date
@@ -128,7 +128,10 @@ def musician(request):
 @login_required
 def vendor(request):
     profile = get_object_or_404(Vendor, user=request.user)
-    return render(request, "core/vendor_profile.html", {"profile": profile})
+    return render(request, "core/vendor_profile.html", {
+        "profile": profile,
+        "vendor": profile  # Add this line!
+    })
 
 
 #edit profile page
@@ -177,7 +180,7 @@ def dashboard(request):
 
     context = {
         "tab": tab,
-        "hide_navbar": True  # Add this line to hide the base navbar
+        "hide_navbar": True
     }
 
     # --- Musician User ---
@@ -185,19 +188,70 @@ def dashboard(request):
         musician = user.musician
         context["role"] = "musician"
         context["profile"] = musician
+        context["musician"] = musician
 
-        context["open_posts"] = VenuePost.objects.filter(is_open=True).order_by("event_date")
+        # Get open posts with filters
+        posts = VenuePost.objects.filter(is_open=True).order_by("event_date")
+        
+        # Apply filters if on vendors tab
+        if tab == "vendors":
+            search = request.GET.get("search", "")
+            budget_min = request.GET.get("budget_min")
+            budget_max = request.GET.get("budget_max")
+            location = request.GET.get("location")
+            event_date = request.GET.get("event_date")
+
+            if search:
+                posts = posts.filter(title__icontains=search)
+            if budget_min:
+                posts = posts.filter(budget__gte=budget_min)
+            if budget_max:
+                posts = posts.filter(budget__lte=budget_max)
+            if location:
+                posts = posts.filter(location__icontains=location)
+            if event_date:
+                posts = posts.filter(event_date=event_date)
+            
+            context["search"] = search
+            context["budget_min"] = budget_min
+            context["budget_max"] = budget_max
+            context["location"] = location
+            context["event_date"] = event_date
+
+        context["open_posts"] = posts
+        context["posts"] = posts  # For the vendors tab
         context["my_bids"] = musician.bids.select_related("venue_post").order_by("-timestamp")
+        
+        # Add bids_by_post for easy lookup
+        musician_bids = Bid.objects.filter(musician=musician)
+        context["bids_by_post"] = {bid.venue_post.id: bid for bid in musician_bids}
+        
+        # Add availability bids
+        availability_bids = AvailabilityBid.objects.filter(musician=musician).exclude(status='cancelled')
+        context["availability_bids_by_id"] = {bid.availability.id: bid for bid in availability_bids}
+        context["my_availability_bids"] = availability_bids
+        
+        # Add all vendors with their availabilities
+        context["all_vendors"] = Vendor.objects.all().prefetch_related('availabilities')
 
     # --- Vendor User ---
     elif hasattr(user, "vendor"):
         vendor = user.vendor
         context["role"] = "vendor"
         context["profile"] = vendor
+        context["vendor"] = vendor
 
         context["posts"] = vendor.posts.order_by("-created_at")
         context["incoming_bids"] = Bid.objects.filter(venue_post__vendor=vendor).order_by("-timestamp")
         context["availabilities"] = vendor.availabilities.order_by("date")[:30]
+        
+        # Check if we're editing an availability
+        edit_id = request.GET.get('edit')
+        if edit_id:
+            try:
+                context["editing"] = Availability.objects.get(id=edit_id, vendor=vendor)
+            except Availability.DoesNotExist:
+                pass
 
     return render(request, "core/dashboard.html", context)
 
@@ -436,26 +490,58 @@ def manage_bid(request, bid_id):
 @vendor_required
 def vendor_availability(request):
     vendor = request.user.vendor
+    
+    # Check if we're editing an existing availability
+    edit_id = request.GET.get('edit')
+    editing = None
+    if edit_id:
+        try:
+            editing = Availability.objects.get(id=edit_id, vendor=vendor)
+        except Availability.DoesNotExist:
+            messages.error(request, "Availability not found.")
+            return redirect("/dashboard/?tab=availability")
 
     if request.method == "POST":
-        form = VendorAvailabilityForm(request.POST)
-        if form.is_valid():
-            availability = form.save(commit=False)
-            availability.vendor = vendor
-            availability.save()
-            messages.success(request, "Availability added!")
-            return redirect("/dashboard/?tab=availability")  # Redirect to availability tab
+        availability_id = request.POST.get('availability_id')
+        
+        if availability_id:
+            # UPDATE existing availability
+            try:
+                availability = Availability.objects.get(id=availability_id, vendor=vendor)
+                form = VendorAvailabilityForm(request.POST, instance=availability)
+                if form.is_valid():
+                    form.save()
+                    messages.success(request, "Availability updated successfully!")
+                else:
+                    messages.error(request, "Please correct the errors in the form.")
+                    print("Form errors:", form.errors)  # Debug
+            except Availability.DoesNotExist:
+                messages.error(request, "Availability not found.")
+        else:
+            # CREATE new availability
+            form = VendorAvailabilityForm(request.POST)
+            if form.is_valid():
+                availability = form.save(commit=False)
+                availability.vendor = vendor
+                availability.save()
+                messages.success(request, "Availability added!")
+            else:
+                messages.error(request, "Please correct the errors in the form.")
+                print("Form errors:", form.errors)  # Debug to see what's wrong
+        
+        return redirect("/dashboard/?tab=availability")
+    
     else:
-        form = VendorAvailabilityForm()
+        form = VendorAvailabilityForm(instance=editing) if editing else VendorAvailabilityForm()
 
-    # All dates this vendor has added - FIXED: Changed VendorAvailability to Availability
+    # All dates this vendor has added
     availabilities = Availability.objects.filter(vendor=vendor).order_by("date")
 
     return render(request, "core/tabs/vendor_availability.html", {
         "form": form,
         "availabilities": availabilities,
+        "editing": editing,
     })
-
 
 #musician view navigation
 @login_required
@@ -520,3 +606,54 @@ def delete_availability(request, availability_id):
     availability.delete()
     messages.success(request, "Availability removed.")
     return redirect("vendor_dashboard")
+
+
+#availability function 
+#availability function 
+@login_required
+@musician_required
+def submit_availability_bid(request, availability_id):
+    musician = request.user.musician
+    availability = get_object_or_404(Availability, id=availability_id)
+    
+    # Check if already bid
+    existing = AvailabilityBid.objects.filter(
+        musician=musician, 
+        availability=availability
+    ).exclude(status='cancelled').first()
+    
+    if existing:
+        messages.error(request, "You already placed a bid on this date.")
+        return redirect("/dashboard/?tab=vendors")
+    
+    if request.method == "POST":
+        message = request.POST.get('message', '')
+        
+        # Create the bid
+        bid = AvailabilityBid.objects.create(
+            musician=musician,
+            availability=availability,
+            message=message[:200]  # Ensure max 200 characters
+        )
+        
+        messages.success(request, f"Booking request submitted for {availability.date.strftime('%B %d, %Y')}!")
+        return redirect("/dashboard/?tab=vendors")
+    
+    # If GET request (shouldn't happen with modal, but just in case)
+    messages.error(request, "Invalid request method.")
+    return redirect("/dashboard/?tab=vendors")
+
+@login_required
+@musician_required
+def cancel_availability_bid(request, bid_id):
+    musician = request.user.musician
+    bid = get_object_or_404(AvailabilityBid, id=bid_id, musician=musician)
+    
+    if bid.status == "pending":
+        bid.status = "cancelled"
+        bid.save()
+        messages.success(request, "Your bid has been cancelled.")
+    else:
+        messages.error(request, f"Cannot cancel a bid with status: {bid.status}")
+    
+    return redirect("/dashboard/?tab=vendors")

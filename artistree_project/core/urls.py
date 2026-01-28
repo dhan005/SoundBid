@@ -10,10 +10,10 @@ urlpatterns = [
     path('contact/', views.contact, name='contact'),
     path('signup/', views.signup, name='signup'),
     path("login/", auth_views.LoginView.as_view(template_name="core/login.html"), name="login"),
-    path("logout/", views.logout_user, name="logout"),  # Add this back pointing to your custom view
+    path("logout/", views.logout_user, name="logout"),
     path('redirect/', views.role_redirect, name='role_redirect'),
     path("musician/profile/", views.musician, name="musician_profile"),
-    path("vendor/profile/", views.vendor, name="vendor_profile"),
+    path("vendor/profile/", views.vendor, name="vendor_own_profile"),  # Changed name here
     path("musician/profile/edit/", views.edit_musician_profile, name="edit_musician_profile"),
     path("vendor/profile/edit/", views.edit_vendor_profile, name="edit_vendor_profile"),
     path("dashboard/musician/", views.musician_dashboard, name="musician_dashboard"),
@@ -27,6 +27,9 @@ urlpatterns = [
     path('logout-user/', views.logout_user, name='logout_user'),
     path('logout-success/', views.logout_success, name='logout_success'),
     path("musician/vendors/", views.musician_vendor_list, name="musician_vendor_list"),
-    path("vendor/<int:vendor_id>/", views.vendor_profile, name="vendor_profile"),
+    path("vendor/<int:vendor_id>/", views.vendor_profile, name="vendor_profile"),  # Public profile
     path("vendor/availability/delete/<int:availability_id>/", views.delete_availability, name="delete_availability"),
+    #availability links
+    path("availability/<int:availability_id>/bid/", views.submit_availability_bid, name="submit_availability_bid"),
+    path("availability-bid/<int:bid_id>/cancel/", views.cancel_availability_bid, name="cancel_availability_bid"),
 ]

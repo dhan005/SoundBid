@@ -4,9 +4,9 @@
 <div class="container mt-5 text-white">
     <div class="row">
         <div class="col-md-4 text-center mb-4">
-            {% if vendor.logo_image %}
-                <img src="{{ vendor.logo_image.url }}" 
-                     alt="{{ vendor.business_name }}" 
+            {% if profile.logo_image %}
+                <img src="{{ profile.logo_image.url }}" 
+                     alt="{{ profile.business_name }}" 
                      class="rounded-circle mb-3" 
                      style="width: 200px; height: 200px; object-fit: cover;">
             {% else %}
@@ -15,7 +15,7 @@
                     <i class="fas fa-building fa-5x text-white-50"></i>
                 </div>
             {% endif %}
-            <h1>{{ profile.business_name|default:vendor.user.username }}</h1>
+            <h1>{{ profile.business_name|default:profile.user.username }}</h1>
         </div>
 
         <div class="col-md-8">
@@ -33,7 +33,7 @@
                 </p>
             {% endif %}
 
-            {% if user == vendor.user %}
+            {% if user == profile.user %}
                 <p><a href="{% url 'edit_vendor_profile' %}" class="btn btn-warning mt-3">
                     <i class="fas fa-edit me-2"></i>Edit Profile
                 </a></p>
@@ -47,9 +47,9 @@
         <i class="fas fa-calendar-alt me-2"></i>Available Dates for Booking
     </h4>
 
-    {% if vendor.availabilities.all %}
+    {% if profile.availabilities.all %}
         <div class="row g-3">
-            {% for availability in vendor.availabilities.all %}
+            {% for availability in profile.availabilities.all %}
                 {% if availability.is_available %}
                 <div class="col-md-4">
                     <div class="card bg-dark border-warning">
@@ -95,7 +95,7 @@
             <p><strong>Event Date:</strong> {{ post.event_date|date:"M d, Y" }}</p>
             <p><strong>Location:</strong> {{ post.location }}</p>
 
-            {% if user.is_authenticated and user != vendor.user %}
+            {% if user.is_authenticated and user != profile.user %}
                 <a href="{% url 'submit_bid' post.id %}" class="btn btn-warning">
                     <i class="fas fa-hand-pointer me-2"></i>Place Bid
                 </a>

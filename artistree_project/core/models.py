@@ -87,3 +87,25 @@ class Bid(models.Model):
 
     def __str__(self):
         return f"Bid {self.bid_amount} by {self.musician} on {self.venue_post}"
+
+
+#add available date bid
+class AvailabilityBid(models.Model):
+    STATUS_CHOICES = (
+        ("pending", "Pending"),
+        ("accepted", "Accepted"),
+        ("rejected", "Rejected"),
+        ("cancelled", "Cancelled"),
+    )
+    musician = models.ForeignKey(Musician, on_delete=models.CASCADE, related_name="availability_bids")
+    availability = models.ForeignKey(Availability, on_delete=models.CASCADE, related_name="bids")
+    message = models.TextField(max_length=200, blank=True, help_text="Optional message (max 200 characters)")
+    timestamp = models.DateTimeField(auto_now_add=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="pending")
+
+    class Meta:
+        unique_together = ('musician', 'availability')  # Prevent duplicate bids on same availability
+        ordering = ['-timestamp']
+
+    def __str__(self):
+        return f"Availability Bid by {self.musician} for {self.availability.vendor} on {self.availability.date}"

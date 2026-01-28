@@ -1,46 +1,46 @@
 <div class="vendors-container">
   <div class="d-flex justify-content-between align-items-center mb-4">
     <h3 class="text-white mb-0">
-      <i class="fas fa-building me-2"></i>Available Vendor Posts
+      <i class="fas fa-building me-2"></i>Available Vendor Opportunities
     </h3>
     <span class="badge bg-warning text-dark fs-6">{{ posts|length }} Posts</span>
   </div>
 
   <!-- FILTERS + SEARCH BAR -->
-  <form method="GET" class="card bg-dark text-white p-3 mb-4 filter-form">
+  <form method="GET" action="/dashboard/" class="card bg-dark text-white p-3 mb-4 filter-form">
     <div class="row g-3">
       <div class="col-md-3">
-        <label class="form-label small text-muted">Search</label>
+        <label class="form-label small text-warning">Search</label>
         <input type="text" name="search" class="form-control" placeholder="Search title..."
                value="{{ search }}">
       </div>
 
       <div class="col-md-2">
-        <label class="form-label small text-muted">Min Budget</label>
+        <label class="form-label small text-warning">Min Budget</label>
         <input type="number" step="0.01" name="budget_min" class="form-control"
                placeholder="Min $" value="{{ budget_min }}">
       </div>
 
       <div class="col-md-2">
-        <label class="form-label small text-muted">Max Budget</label>
+        <label class="form-label small text-warning">Max Budget</label>
         <input type="number" step="0.01" name="budget_max" class="form-control"
                placeholder="Max $" value="{{ budget_max }}">
       </div>
 
       <div class="col-md-2">
-        <label class="form-label small text-muted">Location</label>
+        <label class="form-label small text-warning">Location</label>
         <input type="text" name="location" class="form-control"
                placeholder="Location" value="{{ location }}">
       </div>
 
       <div class="col-md-2">
-        <label class="form-label small text-muted">Event Date</label>
+        <label class="form-label small text-warning">Event Date</label>
         <input type="date" name="event_date" class="form-control"
                value="{{ event_date }}">
       </div>
 
       <div class="col-md-1 d-flex align-items-end">
-        <button class="btn btn-warning w-100">
+        <button type="submit" class="btn btn-warning w-100">
           <i class="fas fa-filter"></i>
         </button>
       </div>
@@ -50,9 +50,10 @@
     <input type="hidden" name="tab" value="vendors">
   </form>
 
-  <!-- POSTS LIST -->
+  <!-- VENDOR POSTS -->
   {% if posts %}
-    <div class="row g-4">
+    <h5 class="text-white mb-3"><i class="fas fa-music me-2"></i>Posted Opportunities</h5>
+    <div class="row g-4 mb-5">
       {% for post in posts %}
         <div class="col-md-6">
           <div class="card bg-dark text-white h-100 vendor-post-card">
@@ -60,7 +61,7 @@
               <div class="d-flex justify-content-between align-items-start mb-3">
                 <h5 class="card-title mb-0">{{ post.title }}</h5>
                 <a href="{% url 'vendor_profile' post.vendor.id %}" class="btn btn-sm btn-outline-warning">
-                  <i class="fas fa-building me-1"></i>Vendor
+                  <i class="fas fa-building me-1"></i>View Vendor
                 </a>
               </div>
 
@@ -83,25 +84,29 @@
                 </div>
               </div>
 
-              {% if post.id in bids_by_post %}
-                <!-- Already bid -->
-                <div class="alert alert-info p-2 mb-2">
-                  <i class="fas fa-info-circle me-1"></i>
-                  <strong>Your Bid:</strong> ${{ bids_by_post.post.id.bid_amount }}
-                  <br>
-                  <strong>Status:</strong> 
-                  {% if bids_by_post.post.id.status == 'accepted' %}
-                    <span class="badge bg-success">Accepted</span>
-                  {% elif bids_by_post.post.id.status == 'rejected' %}
-                    <span class="badge bg-danger">Rejected</span>
-                  {% else %}
-                    <span class="badge bg-warning text-dark">Pending</span>
-                  {% endif %}
-                </div>
-                <button class="btn btn-secondary w-100 mt-auto" disabled>
-                  <i class="fas fa-check-circle me-2"></i>Bid Submitted
-                </button>
-              {% else %}
+              {% for bid_post_id, my_bid in bids_by_post.items %}
+                {% if bid_post_id == post.id %}
+                  <!-- Already bid -->
+                  <div class="alert alert-info p-2 mb-2">
+                    <i class="fas fa-info-circle me-1"></i>
+                    <strong>Your Bid:</strong> ${{ my_bid.bid_amount }}
+                    <br>
+                    <strong>Status:</strong> 
+                    {% if my_bid.status == 'accepted' %}
+                      <span class="badge bg-success">Accepted</span>
+                    {% elif my_bid.status == 'rejected' %}
+                      <span class="badge bg-danger">Rejected</span>
+                    {% else %}
+                      <span class="badge bg-warning text-dark">Pending</span>
+                    {% endif %}
+                  </div>
+                  <button class="btn btn-secondary w-100 mt-auto" disabled>
+                    <i class="fas fa-check-circle me-2"></i>Bid Submitted
+                  </button>
+                {% endif %}
+              {% endfor %}
+              
+              {% if post.id not in bids_by_post %}
                 <button class="btn btn-warning w-100 mt-auto" data-bs-toggle="modal" data-bs-target="#bidModal{{ post.id }}">
                   <i class="fas fa-hand-paper me-2"></i>Place Bid
                 </button>
@@ -152,10 +157,10 @@
                   </div>
 
                   <div class="mb-3">
-                    <label for="notes{{ post.id }}" class="form-label">
-                      <i class="fas fa-sticky-note me-1"></i>Additional Notes (Optional)
+                    <label for="message{{ post.id }}" class="form-label">
+                      <i class="fas fa-sticky-note me-1"></i>Message to Vendor (Optional)
                     </label>
-                    <textarea class="form-control" id="notes{{ post.id }}" name="notes" rows="3" 
+                    <textarea class="form-control" id="message{{ post.id }}" name="message" rows="3" 
                               placeholder="Tell the vendor why you're the perfect fit..."></textarea>
                   </div>
 
@@ -176,11 +181,186 @@
       {% endfor %}
     </div>
   {% else %}
-    <div class="card bg-dark text-white text-center py-5">
+    <div class="card bg-dark text-white text-center py-4 mb-4">
       <div class="card-body">
-        <i class="fas fa-search fa-4x text-muted mb-3"></i>
-        <h4 class="text-muted">No Posts Found</h4>
-        <p class="text-muted">Try adjusting your filters or check back later for new opportunities!</p>
+        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+        <h5 class="text-muted">No Posted Opportunities Found</h5>
+        <p class="text-muted">Check back later or adjust your filters!</p>
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- VENDOR AVAILABILITY DATES -->
+  <h5 class="text-white mb-3 mt-5"><i class="fas fa-calendar-check me-2"></i>Vendor Available Dates</h5>
+  
+  {% if all_vendors %}
+    <div class="row g-4">
+      {% for vendor in all_vendors %}
+        {% if vendor.availabilities.all %}
+          <div class="col-12">
+            <div class="card bg-dark text-white vendor-availability-card">
+              <div class="card-header bg-secondary d-flex justify-content-between align-items-center">
+                <h6 class="mb-0">
+                  <i class="fas fa-building text-warning me-2"></i>{{ vendor.business_name }}
+                </h6>
+                <a href="{% url 'vendor_profile' vendor.id %}" class="btn btn-sm btn-outline-warning">
+                  View Profile
+                </a>
+              </div>
+              <div class="card-body">
+                <div class="row g-3">
+                  {% for avail in vendor.availabilities.all %}
+                    {% if avail.is_available %}
+                    <div class="col-md-3">
+                      <div class="availability-card p-3 bg-secondary rounded position-relative">
+                        <div class="d-flex align-items-center mb-2">
+                          <i class="fas fa-calendar-day text-warning me-2"></i>
+                          <strong>{{ avail.date|date:"M d, Y" }}</strong>
+                        </div>
+                        {% if avail.budget %}
+                        <div class="d-flex align-items-center mb-2">
+                          <i class="fas fa-dollar-sign text-success me-2"></i>
+                          <span class="text-success">${{ avail.budget }}</span>
+                        </div>
+                        {% else %}
+                        <div class="text-muted small mb-2">
+                          <i class="fas fa-info-circle me-1"></i>Budget TBD
+                        </div>
+                        {% endif %}
+                        
+                        {% comment %} Check if musician has bid on this availability {% endcomment %}
+                        {% for bid_avail_id, my_avail_bid in availability_bids_by_id.items %}
+                          {% if bid_avail_id == avail.id %}
+                            <!-- Already bid -->
+                            {% if my_avail_bid.status == 'pending' %}
+                              <span class="badge bg-warning text-dark mb-2">Pending</span>
+                              <a href="{% url 'cancel_availability_bid' my_avail_bid.id %}" 
+                                 class="btn btn-sm btn-danger w-100"
+                                 onclick="return confirm('Are you sure you want to cancel this bid?');">
+                                <i class="fas fa-times me-1"></i>Cancel Bid
+                              </a>
+                            {% elif my_avail_bid.status == 'accepted' %}
+                              <span class="badge bg-success mb-2">Accepted</span>
+                              <button class="btn btn-sm btn-secondary w-100" disabled>
+                                <i class="fas fa-check-circle me-1"></i>Bid Accepted
+                              </button>
+                            {% elif my_avail_bid.status == 'rejected' %}
+                              <span class="badge bg-danger mb-2">Rejected</span>
+                              <button class="btn btn-sm btn-secondary w-100" disabled>
+                                Bid Rejected
+                              </button>
+                            {% endif %}
+                          {% endif %}
+                        {% endfor %}
+                        
+                        {% if avail.id not in availability_bids_by_id %}
+                          <span class="badge bg-success mb-2">Available</span>
+                          <button class="btn btn-sm btn-warning w-100" 
+                                  data-bs-toggle="modal" 
+                                  data-bs-target="#availBidModal{{ avail.id }}">
+                            <i class="fas fa-hand-pointer me-1"></i>Request Booking
+                          </button>
+                          
+                          <!-- Availability Bid Modal -->
+                          <div class="modal fade" id="availBidModal{{ avail.id }}" tabindex="-1">
+                            <div class="modal-dialog modal-dialog-centered">
+                              <div class="modal-content bg-dark text-white">
+                                <div class="modal-header border-warning">
+                                  <h5 class="modal-title">
+                                    <i class="fas fa-hand-pointer text-warning me-2"></i>Request Booking
+                                  </h5>
+                                  <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                  <div class="mb-3 p-3 bg-secondary rounded">
+                                    <div class="mb-2">
+                                      <i class="fas fa-building text-warning me-2"></i>
+                                      <strong>Vendor:</strong> {{ vendor.business_name }}
+                                    </div>
+                                    <div class="mb-2">
+                                      <i class="fas fa-calendar-day text-warning me-2"></i>
+                                      <strong>Date:</strong> {{ avail.date|date:"F d, Y" }}
+                                    </div>
+                                    {% if avail.budget %}
+                                    <div>
+                                      <i class="fas fa-dollar-sign text-warning me-2"></i>
+                                      <strong>Budget:</strong> <span class="text-success">${{ avail.budget }}</span>
+                                    </div>
+                                    {% endif %}
+                                  </div>
+                                  
+                                  <form method="POST" action="{% url 'submit_availability_bid' avail.id %}" id="availBidForm{{ avail.id }}">
+                                    {% csrf_token %}
+                                    <div class="mb-3">
+                                      <label for="message{{ avail.id }}" class="form-label">
+                                        <i class="fas fa-comment me-1"></i>Message to Vendor (Optional, max 200 chars)
+                                      </label>
+                                      <textarea class="form-control" 
+                                                id="message{{ avail.id }}" 
+                                                name="message" 
+                                                rows="3" 
+                                                maxlength="200"
+                                                placeholder="Tell the vendor why you're interested..."></textarea>
+                                      <small class="text-muted">
+                                        <span id="charCount{{ avail.id }}">0</span>/200 characters
+                                      </small>
+                                    </div>
+                                    
+                                    <div class="d-flex gap-2">
+                                      <button type="submit" class="btn btn-warning flex-grow-1" id="submitBtn{{ avail.id }}">
+                                        <i class="fas fa-paper-plane me-2"></i>Submit Request
+                                      </button>
+                                      <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">
+                                        Cancel
+                                      </button>
+                                    </div>
+                                  </form>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          
+                          <script>
+                            (function() {
+                              const textarea = document.getElementById('message{{ avail.id }}');
+                              const charCount = document.getElementById('charCount{{ avail.id }}');
+                              const form = document.getElementById('availBidForm{{ avail.id }}');
+                              const submitBtn = document.getElementById('submitBtn{{ avail.id }}');
+                              
+                              // Character counter
+                              if (textarea && charCount) {
+                                textarea.addEventListener('input', function() {
+                                  charCount.textContent = this.value.length;
+                                });
+                              }
+                              
+                              // Handle form submission
+                              if (form && submitBtn) {
+                                form.addEventListener('submit', function(e) {
+                                  // Disable submit button to prevent double submission
+                                  submitBtn.disabled = true;
+                                  submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Submitting...';
+                                });
+                              }
+                            })();
+                          </script>
+                        {% endif %}
+                      </div>
+                    </div>
+                    {% endif %}
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card bg-dark text-white text-center py-4">
+      <div class="card-body">
+        <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+        <h5 class="text-muted">No Available Dates Posted Yet</h5>
       </div>
     </div>
   {% endif %}
@@ -204,7 +384,7 @@
   box-shadow: 0 0 0 0.25rem rgba(255, 193, 7, 0.25);
 }
 
-.vendor-post-card {
+.vendor-post-card, .vendor-availability-card {
   border: 1px solid rgba(255, 193, 7, 0.3);
   border-radius: 10px;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
@@ -232,6 +412,15 @@
   color: #fff;
 }
 
+.availability-card {
+  border-left: 3px solid #28a745;
+  transition: transform 0.2s ease;
+}
+
+.availability-card:hover {
+  transform: scale(1.05);
+}
+
 /* Modal Styling */
 .modal-content {
   border: 2px solid rgba(255, 193, 7, 0.5);
@@ -256,6 +445,3 @@
   border-left: 3px solid #ffc107;
 }
 </style>
-
-<!-- Font Awesome -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">

@@ -1,30 +1,31 @@
-from django.shortcuts import render, redirect
-from .forms import SignupForm, LoginForm
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login, logout
-from django.shortcuts import render, get_object_or_404
 from django.contrib.auth.decorators import login_required
-from .models import Musician,Vendor, VenuePost, Musician, Bid, Availability, AvailabilityBid
-from .forms import MusicianProfileForm, VendorProfileForm,VenuePostForm, BidForm, VendorAvailabilityForm, AvailabilityBidForm
 from django.contrib import messages
-from django.utils import timezone
-from datetime import date
-from .decorators import musician_required, vendor_required
+from django.http import JsonResponse
 from django.db.models import Count
+from django.utils import timezone
 from django.utils.timezone import now
+from django.urls import reverse
+from datetime import date
 import calendar
 
+from .forms import (
+    SignupForm, LoginForm, MusicianProfileForm, VendorProfileForm,
+    VenuePostForm, BidForm, VendorAvailabilityForm, AvailabilityBidForm
+)
+from .models import (
+    Musician, Vendor, VenuePost, Bid, Availability, AvailabilityBid
+)
+from .decorators import musician_required, vendor_required
 
 
 def home(request):
     return render(request, "core/home.html")
 
 
-
-
 def about(request):
     return render(request, "core/about.html")
-
-
 
 
 def vendors(request):
@@ -37,15 +38,14 @@ def vendors(request):
     return render(request, "core/vendors.html", context)
 
 
-
-
 def contact(request):
     return render(request, "core/contact.html")
 
 
+# ============================================
+# AUTHENTICATION VIEWS
+# ============================================
 
-
-#update sign up 
 def signup(request):
     if request.method == "POST":
         form = SignupForm(request.POST)
@@ -59,18 +59,20 @@ def signup(request):
             else:
                 Vendor.objects.create(user=user, business_name=user.username)
             login(request, user)
-            if user_type == "artist":
-                return redirect("dashboard")
             return redirect("dashboard")
     else:
         form = SignupForm()
     return render(request, "core/signup.html", {"form": form})
 
+
 def login_view(request):
     if request.method == "POST":
         form = LoginForm(request.POST)
         if form.is_valid():
-            user = authenticate(username=form.cleaned_data['username'], password=form.cleaned_data['password'])
+            user = authenticate(
+                username=form.cleaned_data['username'], 
+                password=form.cleaned_data['password']
+            )
             if user is not None:
                 login(request, user)
                 
@@ -80,9 +82,7 @@ def login_view(request):
                     return redirect(next_url)
 
                 # Otherwise use role_redirect
-                from django.urls import reverse
                 return redirect(reverse('role_redirect'))
-
             else:
                 messages.error(request, "Invalid username or password.")
     else:
@@ -95,10 +95,12 @@ def login_view(request):
 def logout_page(request): 
     return render(request, 'core/logout_page.html')
 
+
 def logout_user(request): 
     logout(request)
     messages.success(request, "You have been logged out successfully.")
     return redirect("logout_success")
+
 
 def logout_success(request):
     return render(request, 'core/logout_success.html')
@@ -110,31 +112,36 @@ def role_redirect(request):
 
     # Check if user has a related Vendor object
     if hasattr(user, 'vendor'):
-        return redirect('dashboard')  # unified dashboard page
+        return redirect('dashboard')
 
     # Check if user has a related Musician object
     elif hasattr(user, 'musician'):
-        return redirect('dashboard')  # your musician page
+        return redirect('dashboard')
 
     else:
         # fallback if no profile exists
         return redirect('/')
-#profile pages for musicians and vendors
+
+
+# ============================================
+# PROFILE VIEWS
+# ============================================
+
 @login_required
 def musician(request):
     profile = get_object_or_404(Musician, user=request.user)
     return render(request, "core/musician_profile.html", {"profile": profile})
+
 
 @login_required
 def vendor(request):
     profile = get_object_or_404(Vendor, user=request.user)
     return render(request, "core/vendor_profile.html", {
         "profile": profile,
-        "vendor": profile  # Add this line!
+        "vendor": profile
     })
 
 
-#edit profile page
 @login_required
 def edit_musician_profile(request):
     profile = get_object_or_404(Musician, user=request.user)
@@ -146,13 +153,13 @@ def edit_musician_profile(request):
             messages.success(request, "Profile updated successfully!")
             return redirect("musician_profile")
         else:
-            # Add this to see what errors are happening
             messages.error(request, "Please correct the errors below.")
-            print("Form errors:", form.errors)  # This will show in console
+            print("Form errors:", form.errors)
     else:
         form = MusicianProfileForm(instance=profile)
 
     return render(request, "core/edit_musician_profile.html", {"form": form})
+
 
 @login_required
 def edit_vendor_profile(request):
@@ -162,6 +169,7 @@ def edit_vendor_profile(request):
         form = VendorProfileForm(request.POST, request.FILES, instance=profile)
         if form.is_valid():
             form.save()
+            messages.success(request, "Profile updated successfully!")
             return redirect("vendor_profile")
     else:
         form = VendorProfileForm(instance=profile)
@@ -169,30 +177,43 @@ def edit_vendor_profile(request):
     return render(request, "core/edit_vendor_profile.html", {"form": form})
 
 
+def vendor_profile(request, vendor_id):
+    vendor = get_object_or_404(Vendor, id=vendor_id)
+    vendor_posts = VenuePost.objects.filter(vendor=vendor)
+
+    return render(request, "core/vendor_profile.html", {
+        "vendor": vendor,
+        "profile": vendor,
+        "vendor_posts": vendor_posts,
+    })
 
 
-###### users dashboard and information
+# ============================================
+# UNIFIED DASHBOARD
+# ============================================
 
 @login_required
 def dashboard(request):
     user = request.user
-    tab = request.GET.get("tab", "profile")  # default tab
+    tab = request.GET.get("tab", "profile")
 
     context = {
         "tab": tab,
         "hide_navbar": True
     }
 
-    # --- Musician User ---
+    # =========================
+    # MUSICIAN USER
+    # =========================
     if hasattr(user, "musician"):
         musician = user.musician
         context["role"] = "musician"
         context["profile"] = musician
         context["musician"] = musician
 
-        # Get open posts with filters
+        # Get open posts
         posts = VenuePost.objects.filter(is_open=True).order_by("event_date")
-        
+
         # Apply filters if on vendors tab
         if tab == "vendors":
             search = request.GET.get("search", "")
@@ -211,42 +232,201 @@ def dashboard(request):
                 posts = posts.filter(location__icontains=location)
             if event_date:
                 posts = posts.filter(event_date=event_date)
-            
-            context["search"] = search
-            context["budget_min"] = budget_min
-            context["budget_max"] = budget_max
-            context["location"] = location
-            context["event_date"] = event_date
+
+            context.update({
+                "search": search,
+                "budget_min": budget_min,
+                "budget_max": budget_max,
+                "location": location,
+                "event_date": event_date,
+            })
 
         context["open_posts"] = posts
-        context["posts"] = posts  # For the vendors tab
+        context["posts"] = posts
+
+        # Bids
         context["my_bids"] = musician.bids.select_related("venue_post").order_by("-timestamp")
-        
-        # Add bids_by_post for easy lookup
         musician_bids = Bid.objects.filter(musician=musician)
         context["bids_by_post"] = {bid.venue_post.id: bid for bid in musician_bids}
-        
-        # Add availability bids
-        availability_bids = AvailabilityBid.objects.filter(musician=musician).exclude(status='cancelled')
-        context["availability_bids_by_id"] = {bid.availability.id: bid for bid in availability_bids}
-        context["my_availability_bids"] = availability_bids
-        
-        # Add all vendors with their availabilities
-        context["all_vendors"] = Vendor.objects.all().prefetch_related('availabilities')
 
-    # --- Vendor User ---
+        # Availability bids
+        availability_bids = AvailabilityBid.objects.filter(
+            musician=musician
+        ).exclude(status="cancelled")
+
+        context["availability_bids_by_id"] = {
+            bid.availability.id: bid for bid in availability_bids
+        }
+        context["my_availability_bids"] = availability_bids
+
+        # =========================
+        # AVAILABILITY BID STATISTICS (BAR CHART)
+        # =========================
+        status_order = ["pending", "accepted", "rejected", "cancelled"]
+        label_map = {
+            "pending": "Pending",
+            "accepted": "Accepted",
+            "rejected": "Rejected",
+            "cancelled": "Cancelled",
+        }
+
+        status_counts = (
+            AvailabilityBid.objects
+            .filter(musician=musician)
+            .values("status")
+            .annotate(count=Count("status"))
+        )
+
+        labels = []
+        values = []
+
+        for status in status_order:
+            labels.append(label_map[status])
+            value = next(
+                (item["count"] for item in status_counts if item["status"] == status),
+                0
+            )
+            values.append(value)
+
+        context["avail_bid_labels"] = labels
+        context["avail_bid_values"] = values
+
+        # Vendors
+        context["all_vendors"] = Vendor.objects.all().prefetch_related("availabilities")
+
+    # =========================
+    # VENDOR USER
+    # =========================
     elif hasattr(user, "vendor"):
         vendor = user.vendor
         context["role"] = "vendor"
         context["profile"] = vendor
         context["vendor"] = vendor
 
-        context["posts"] = vendor.posts.order_by("-created_at")
-        context["incoming_bids"] = Bid.objects.filter(venue_post__vendor=vendor).order_by("-timestamp")
+        posts = vendor.posts.order_by("-created_at")
+        context["posts"] = posts
+        context["incoming_bids"] = Bid.objects.filter(
+            venue_post__vendor=vendor
+        ).order_by("-timestamp")
         context["availabilities"] = vendor.availabilities.order_by("date")[:30]
         
-        # Check if we're editing an availability
-        edit_id = request.GET.get('edit')
+        # =========================
+        # AVAILABILITY BID STATISTICS FOR VENDOR
+        # =========================
+        vendor_avail_bids = AvailabilityBid.objects.filter(
+            availability__vendor=vendor
+        )
+        
+        # For incoming_bids tab - get all availability bids
+        context["incoming_avail_bids"] = vendor_avail_bids.select_related(
+            'musician', 'availability'
+        ).order_by('-timestamp')
+        
+        # Count by status
+        status_order = ["pending", "accepted", "rejected", "cancelled"]
+        label_map = {
+            "pending": "Pending",
+            "accepted": "Accepted",
+            "rejected": "Rejected",
+            "cancelled": "Cancelled",
+        }
+        
+        status_counts = vendor_avail_bids.values("status").annotate(count=Count("status"))
+        
+        vendor_avail_labels = []
+        vendor_avail_values = []
+        
+        for status in status_order:
+            vendor_avail_labels.append(label_map[status])
+            value = next(
+                (item["count"] for item in status_counts if item["status"] == status),
+                0
+            )
+            vendor_avail_values.append(value)
+        
+        context["vendor_avail_bid_labels"] = vendor_avail_labels
+        context["vendor_avail_bid_values"] = vendor_avail_values
+        
+        # Count total availability bids by status for stat cards
+        context["avail_bids_pending"] = vendor_avail_bids.filter(status="pending").count()
+        context["avail_bids_accepted"] = vendor_avail_bids.filter(status="accepted").count()
+        context["avail_bids_rejected"] = vendor_avail_bids.filter(status="rejected").count()
+        context["avail_bids_audition"] = vendor_avail_bids.filter(
+            status__in=["audition_requested", "audition_accepted"]
+        ).count()
+        
+        # =========================
+        # BIDS PER POST CHART DATA
+        # =========================
+        post_titles = []
+        bid_counts = []
+        
+        for p in posts:
+            post_titles.append(p.title)
+            bid_counts.append(p.bids.count())
+        
+        context["post_titles"] = post_titles
+        context["bid_counts"] = bid_counts
+        
+        # =========================
+        # MONTHLY POSTS CHART DATA (Last 6 Months)
+        # =========================
+        monthly_labels = []
+        monthly_values = []
+        
+        today = now().date()
+        current_year = today.year
+        current_month = today.month
+        
+        for i in range(6):
+            month = current_month - i
+            year = current_year
+            if month <= 0:
+                month += 12
+                year -= 1
+            label = now().replace(year=year, month=month, day=1).strftime("%b")
+            monthly_labels.append(label)
+            monthly_values.append(
+                posts.filter(created_at__year=year, created_at__month=month).count()
+            )
+        
+        monthly_labels.reverse()
+        monthly_values.reverse()
+        
+        context["monthly_labels"] = monthly_labels
+        context["monthly_values"] = monthly_values
+        
+        # =========================
+        # CALENDAR DATA
+        # =========================
+        cal = calendar.Calendar()
+        year = today.year
+        month = today.month
+        
+        month_days = cal.monthdatescalendar(year, month)
+        
+        # Build availability dictionary for quicker access
+        vendor_dates = {
+            a.date: a.is_available for a in vendor.availabilities.all()
+        }
+        
+        # Attach availability flags into calendar grid
+        calendar_data = []
+        for week in month_days:
+            week_row = []
+            for d in week:
+                week_row.append({
+                    "date": d,
+                    "in_month": d.month == month,
+                    "is_available": vendor_dates.get(d, None),
+                })
+            calendar_data.append(week_row)
+        
+        context["calendar_data"] = calendar_data
+        context["month_name"] = calendar.month_name[month]
+        context["year"] = year
+        
+        edit_id = request.GET.get("edit")
         if edit_id:
             try:
                 context["editing"] = Availability.objects.get(id=edit_id, vendor=vendor)
@@ -256,25 +436,21 @@ def dashboard(request):
     return render(request, "core/dashboard.html", context)
 
 
-#need to remove these laters for musician_dashboard and vendor_dashboard
+# ============================================
+# LEGACY DASHBOARD VIEWS (Keep for backwards compatibility)
+# ============================================
+
 @login_required
 @musician_required
 def musician_dashboard(request):
     musician = request.user.musician
 
-    # Existing logic
     posts = VenuePost.objects.filter(is_open=True).order_by("event_date")
     my_bids = musician.bids.select_related("venue_post").order_by("-timestamp")
 
-    # ============================================
-    # 1. BID STATUS DISTRIBUTION (Pie Chart)
-    # ============================================
+    # BID STATUS DISTRIBUTION
     bid_status_count = my_bids.values("status").annotate(count=Count("status"))
 
-    bid_status_labels = [item["status"].capitalize() for item in bid_status_count]
-    bid_status_values = [item["count"] for item in bid_status_count]
-
-    # Ensure empty statuses show as zero (optional but cleaner)
     status_order = ["Pending", "Accepted", "Rejected"]
     bid_status_labels_clean = []
     bid_status_values_clean = []
@@ -285,9 +461,7 @@ def musician_dashboard(request):
                       if item["status"].lower() == s.lower()), 0)
         bid_status_values_clean.append(value)
 
-    # ============================================
-    # 2. MONTHLY BID ACTIVITY (Last 6 Months)
-    # ============================================
+    # MONTHLY BID ACTIVITY
     monthly_labels = []
     monthly_values = []
 
@@ -296,7 +470,6 @@ def musician_dashboard(request):
     current_month = today.month
 
     for i in range(6):
-        # Calculate month (go backward)
         month = current_month - i
         year = current_year
 
@@ -304,18 +477,14 @@ def musician_dashboard(request):
             month += 12
             year -= 1
 
-        # Label (e.g., "Jan", "Feb")
         label = now().replace(year=year, month=month, day=1).strftime("%b")
         monthly_labels.append(label)
 
-        # Count bids for that month
         monthly_count = my_bids.filter(timestamp__year=year, timestamp__month=month).count()
         monthly_values.append(monthly_count)
 
-    # Reverse chronological order → oldest to newest
     monthly_labels.reverse()
     monthly_values.reverse()
-
 
     return render(
         request,
@@ -331,38 +500,6 @@ def musician_dashboard(request):
     )
 
 
-
-@login_required
-@musician_required
-def submit_bid(request, post_id):
-    musician = request.user.musician
-    post = get_object_or_404(VenuePost, id=post_id)
-
-    # Prevent duplicate bids
-    existing = Bid.objects.filter(musician=musician, venue_post=post).first()
-    if existing:
-        messages.error(request, "You already placed a bid on this post.")
-        return redirect("/dashboard/?tab=vendors")
-
-    if request.method == "POST":
-        form = BidForm(request.POST, post=post)
-        if form.is_valid():
-            bid = form.save(commit=False)
-            bid.musician = musician
-            bid.venue_post = post
-            bid.save()
-            messages.success(request, "Bid submitted successfully!")
-            # Redirect back to vendors tab in dashboard
-            return redirect("/dashboard/?tab=vendors")
-    else:
-        # For GET requests, render the standalone form page (fallback)
-        form = BidForm(post=post, initial={"bid_amount": post.budget})
-
-    return render(request, "core/submit_bid.html", {
-        "form": form,
-        "post": post,
-    })
-
 @login_required
 @vendor_required
 def vendor_dashboard(request):
@@ -372,9 +509,7 @@ def vendor_dashboard(request):
     incoming_bids = Bid.objects.filter(venue_post__vendor=vendor).order_by("-timestamp")
     availabilities = vendor.availabilities.filter(date__gte=date.today()).order_by("date")[:30]
 
-    # ============================================
-    # Existing dashboard logic (KEEP EVERYTHING)
-    # ============================================
+    # Chart data
     post_titles = []
     bid_counts = []
 
@@ -404,21 +539,17 @@ def vendor_dashboard(request):
     monthly_labels.reverse()
     monthly_values.reverse()
 
-    # ============================================
-    # NEW — FULL CALENDAR GENERATOR
-    # ============================================
+    # Calendar
     cal = calendar.Calendar()
     year = today.year
     month = today.month
 
     month_days = cal.monthdatescalendar(year, month)
 
-    # Build availability dictionary for quicker access
     vendor_dates = {
         a.date: a.is_available for a in vendor.availabilities.all()
     }
 
-    # Attach availability flags into calendar grid
     calendar_data = []
     for week in month_days:
         week_row = []
@@ -442,13 +573,202 @@ def vendor_dashboard(request):
             "bid_counts": bid_counts,
             "monthly_labels": monthly_labels,
             "monthly_values": monthly_values,
-
-            # NEW calendar data
             "calendar_data": calendar_data,
             "month_name": calendar.month_name[month],
             "year": year,
         },
     )
+
+
+# ============================================
+# MUSICIAN BIDDING VIEWS
+# ============================================
+
+@login_required
+@musician_required
+def submit_bid(request, post_id):
+    musician = request.user.musician
+    post = get_object_or_404(VenuePost, id=post_id)
+
+    # Prevent duplicate bids
+    existing = Bid.objects.filter(musician=musician, venue_post=post).first()
+    if existing:
+        messages.error(request, "You already placed a bid on this post.")
+        return redirect("/dashboard/?tab=vendors")
+
+    if request.method == "POST":
+        form = BidForm(request.POST, post=post)
+        if form.is_valid():
+            bid = form.save(commit=False)
+            bid.musician = musician
+            bid.venue_post = post
+            bid.save()
+            messages.success(request, "Bid submitted successfully!")
+            return redirect("/dashboard/?tab=vendors")
+    else:
+        form = BidForm(post=post, initial={"bid_amount": post.budget})
+
+    return render(request, "core/submit_bid.html", {
+        "form": form,
+        "post": post,
+    })
+
+
+@login_required
+@musician_required
+def submit_availability_bid(request, availability_id):
+    musician = request.user.musician
+    availability = get_object_or_404(Availability, id=availability_id)
+    
+    # Check if there's an existing bid (including cancelled ones)
+    existing = AvailabilityBid.objects.filter(
+        musician=musician, 
+        availability=availability
+    ).first()
+    
+    if existing:
+        # If the bid was cancelled, reactivate it instead of creating a new one
+        if existing.status == 'cancelled':
+            if request.method == "POST":
+                message = request.POST.get('message', '')
+                existing.message = message[:200]
+                existing.status = 'pending'
+                existing.save()
+                messages.success(request, f"Booking request resubmitted for {availability.date.strftime('%B %d, %Y')}!")
+                return redirect("/dashboard/?tab=vendors")
+        else:
+            # Bid already exists and is active
+            messages.error(request, "You already placed a bid on this date.")
+            return redirect("/dashboard/?tab=vendors")
+    
+    # No existing bid - create a new one
+    if request.method == "POST":
+        message = request.POST.get('message', '')
+        
+        bid = AvailabilityBid.objects.create(
+            musician=musician,
+            availability=availability,
+            message=message[:200]
+        )
+        
+        messages.success(request, f"Booking request submitted for {availability.date.strftime('%B %d, %Y')}!")
+        return redirect("/dashboard/?tab=vendors")
+    
+    messages.error(request, "Invalid request method.")
+    return redirect("/dashboard/?tab=vendors")
+
+
+@login_required
+@musician_required
+def cancel_availability_bid(request, bid_id):
+    musician = request.user.musician
+    bid = get_object_or_404(AvailabilityBid, id=bid_id, musician=musician)
+    
+    if bid.status == "pending":
+        bid.status = "cancelled"
+        bid.save()
+        messages.success(request, "Your bid has been cancelled.")
+    else:
+        messages.error(request, f"Cannot cancel a bid with status: {bid.status}")
+    
+    return redirect("/dashboard/?tab=vendors")
+
+
+@login_required
+@musician_required
+def respond_to_audition(request, bid_id):
+    musician = request.user.musician
+    bid = get_object_or_404(AvailabilityBid, id=bid_id, musician=musician)
+    
+    if request.method == "POST":
+        action = request.POST.get("action")
+        
+        if action == "accept_audition":
+            bid.status = "audition_accepted"
+            bid.save()
+            messages.success(request, "You've accepted the audition request!")
+            
+        elif action == "decline_audition":
+            bid.status = "audition_declined"
+            bid.save()
+            messages.info(request, "You've declined the audition request.")
+            
+        elif action == "accept_suggested_date":
+            # Create a new bid for the suggested date
+            try:
+                new_availability = Availability.objects.get(
+                    vendor=bid.availability.vendor,
+                    date=bid.suggested_date
+                )
+                # Check if musician already bid on this date
+                existing_bid = AvailabilityBid.objects.filter(
+                    musician=musician,
+                    availability=new_availability
+                ).exclude(status='cancelled').first()
+                
+                if not existing_bid:
+                    AvailabilityBid.objects.create(
+                        musician=musician,
+                        availability=new_availability,
+                        message=f"Accepting suggested date from previous bid"
+                    )
+                    messages.success(request, "New bid placed for suggested date!")
+                else:
+                    messages.warning(request, "You already have a bid for that date.")
+            except Availability.DoesNotExist:
+                messages.error(request, "The suggested date is no longer available.")
+        
+        return redirect("/dashboard/?tab=venues")
+    
+    return redirect("/dashboard/?tab=venues")
+
+
+@login_required
+def musician_vendor_list(request):
+    musician = request.user.musician
+
+    posts = VenuePost.objects.filter(
+        is_open=True,
+        event_date__gte=timezone.now().date()
+    ).order_by("-created_at")
+
+    # FILTERS
+    search = request.GET.get("search", "")
+    budget_min = request.GET.get("budget_min")
+    budget_max = request.GET.get("budget_max")
+    location = request.GET.get("location")
+    event_date = request.GET.get("event_date")
+
+    if search:
+        posts = posts.filter(title__icontains=search)
+    if budget_min:
+        posts = posts.filter(budget__gte=budget_min)
+    if budget_max:
+        posts = posts.filter(budget__lte=budget_max)
+    if location:
+        posts = posts.filter(location__icontains=location)
+    if event_date:
+        posts = posts.filter(event_date=event_date)
+
+    # BIDS by the musician
+    musician_bids = Bid.objects.filter(musician=musician)
+    bids_by_post = {bid.venue_post.id: bid for bid in musician_bids}
+
+    return render(request, "core/musician_vendor_list.html", {
+        "posts": posts,
+        "bids_by_post": bids_by_post,
+        "search": search,
+        "budget_min": budget_min,
+        "budget_max": budget_max,
+        "location": location,
+        "event_date": event_date,
+    })
+
+
+# ============================================
+# VENDOR POST & BID MANAGEMENT VIEWS
+# ============================================
+
 @login_required
 @vendor_required
 def create_post(request):
@@ -465,17 +785,19 @@ def create_post(request):
         form = VenuePostForm()
     return render(request, "core/create_post.html", {"form": form})
 
+
 @login_required
 @vendor_required
 def manage_bid(request, bid_id):
     vendor = request.user.vendor
     bid = get_object_or_404(Bid, id=bid_id, venue_post__vendor=vendor)
+    
     if request.method == "POST":
         action = request.POST.get("action")
         if action == "accept":
             bid.status = "accepted"
             bid.save()
-            # optionally close the post
+            # Optionally close the post
             bid.venue_post.is_open = False
             bid.venue_post.save()
             messages.success(request, "Bid accepted.")
@@ -484,7 +806,54 @@ def manage_bid(request, bid_id):
             bid.save()
             messages.info(request, "Bid rejected.")
         return redirect("vendor_dashboard")
+    
     return render(request, "core/manage_bid.html", {"bid": bid})
+
+
+@login_required
+@vendor_required
+def manage_availability_bid(request, bid_id):
+    vendor = request.user.vendor
+    bid = get_object_or_404(AvailabilityBid, id=bid_id, availability__vendor=vendor)
+    
+    if request.method == "POST":
+        action = request.POST.get("action")
+        
+        if action == "approve":
+            bid.status = "accepted"
+            bid.vendor_response = request.POST.get("vendor_response", "")
+            bid.save()
+            messages.success(request, f"Bid from {bid.musician.stage_name} has been approved!")
+            
+        elif action == "request_audition":
+            bid.status = "audition_requested"
+            bid.audition_date = request.POST.get("audition_date")
+            bid.audition_location = request.POST.get("audition_location", "")
+            bid.vendor_response = request.POST.get("vendor_response", "")
+            bid.save()
+            messages.success(request, f"Audition request sent to {bid.musician.stage_name}!")
+            
+        elif action == "deny":
+            bid.status = "rejected"
+            bid.rejection_reason = request.POST.get("rejection_reason", "")
+            bid.save()
+            messages.info(request, f"Bid from {bid.musician.stage_name} has been rejected.")
+            
+        elif action == "suggest_date":
+            bid.status = "rejected"
+            bid.rejection_reason = request.POST.get("rejection_reason", "")
+            bid.suggested_date = request.POST.get("suggested_date")
+            bid.save()
+            messages.info(request, f"Alternative date suggested to {bid.musician.stage_name}.")
+        
+        return redirect("/dashboard/?tab=incoming_bids")
+    
+    return redirect("/dashboard/?tab=incoming_bids")
+
+
+# ============================================
+# VENDOR AVAILABILITY MANAGEMENT
+# ============================================
 
 @login_required
 @vendor_required
@@ -514,7 +883,7 @@ def vendor_availability(request):
                     messages.success(request, "Availability updated successfully!")
                 else:
                     messages.error(request, "Please correct the errors in the form.")
-                    print("Form errors:", form.errors)  # Debug
+                    print("Form errors:", form.errors)
             except Availability.DoesNotExist:
                 messages.error(request, "Availability not found.")
         else:
@@ -527,7 +896,7 @@ def vendor_availability(request):
                 messages.success(request, "Availability added!")
             else:
                 messages.error(request, "Please correct the errors in the form.")
-                print("Form errors:", form.errors)  # Debug to see what's wrong
+                print("Form errors:", form.errors)
         
         return redirect("/dashboard/?tab=availability")
     
@@ -543,61 +912,6 @@ def vendor_availability(request):
         "editing": editing,
     })
 
-#musician view navigation
-@login_required
-def musician_vendor_list(request):
-    musician = request.user.musician
-
-    # All open posts
-    posts = VenuePost.objects.filter(is_open=True,
-                                     event_date__gte=timezone.now().date()).order_by("-created_at")
-
-    # FILTERS
-    search = request.GET.get("search", "")
-    budget_min = request.GET.get("budget_min")
-    budget_max = request.GET.get("budget_max")
-    location = request.GET.get("location")
-    event_date = request.GET.get("event_date")
-
-    if search:
-        posts = posts.filter(title__icontains=search)
-
-    if budget_min:
-        posts = posts.filter(budget__gte=budget_min)
-
-    if budget_max:
-        posts = posts.filter(budget__lte=budget_max)
-
-    if location:
-        posts = posts.filter(location__icontains=location)
-
-    if event_date:
-        posts = posts.filter(event_date=event_date)
-
-    # BIDS by the musician (to show & prevent duplicates)
-    musician_bids = Bid.objects.filter(musician=musician)
-    bids_by_post = {bid.venue_post.id: bid for bid in musician_bids}
-
-    return render(request, "core/musician_vendor_list.html", {
-        "posts": posts,
-        "bids_by_post": bids_by_post,  # dict → easy lookup
-        "search": search,
-        "budget_min": budget_min,
-        "budget_max": budget_max,
-        "location": location,
-        "event_date": event_date,
-    })
-
-#vendor profile
-def vendor_profile(request, vendor_id):
-    vendor = get_object_or_404(Vendor, id=vendor_id)
-    vendor_posts = VenuePost.objects.filter(vendor=vendor)
-
-    return render(request, "core/vendor_profile.html", {
-        "vendor": vendor,
-        "profile": vendor,  # Add this line
-        "vendor_posts": vendor_posts,
-    })
 
 @login_required
 @vendor_required
@@ -607,53 +921,17 @@ def delete_availability(request, availability_id):
     messages.success(request, "Availability removed.")
     return redirect("vendor_dashboard")
 
-
-#availability function 
-#availability function 
-@login_required
-@musician_required
-def submit_availability_bid(request, availability_id):
-    musician = request.user.musician
-    availability = get_object_or_404(Availability, id=availability_id)
+#musician profile
+def musician_profile(request, musician_id):
+    musician = get_object_or_404(Musician, id=musician_id)
     
-    # Check if already bid
-    existing = AvailabilityBid.objects.filter(
-        musician=musician, 
-        availability=availability
-    ).exclude(status='cancelled').first()
+    # Get musician's bid history (optional - for vendors to see track record)
+    musician_bids = Bid.objects.filter(musician=musician).select_related('venue_post')
     
-    if existing:
-        messages.error(request, "You already placed a bid on this date.")
-        return redirect("/dashboard/?tab=vendors")
+    context = {
+        "musician": musician,
+        "profile": musician,
+        "musician_bids": musician_bids,
+    }
     
-    if request.method == "POST":
-        message = request.POST.get('message', '')
-        
-        # Create the bid
-        bid = AvailabilityBid.objects.create(
-            musician=musician,
-            availability=availability,
-            message=message[:200]  # Ensure max 200 characters
-        )
-        
-        messages.success(request, f"Booking request submitted for {availability.date.strftime('%B %d, %Y')}!")
-        return redirect("/dashboard/?tab=vendors")
-    
-    # If GET request (shouldn't happen with modal, but just in case)
-    messages.error(request, "Invalid request method.")
-    return redirect("/dashboard/?tab=vendors")
-
-@login_required
-@musician_required
-def cancel_availability_bid(request, bid_id):
-    musician = request.user.musician
-    bid = get_object_or_404(AvailabilityBid, id=bid_id, musician=musician)
-    
-    if bid.status == "pending":
-        bid.status = "cancelled"
-        bid.save()
-        messages.success(request, "Your bid has been cancelled.")
-    else:
-        messages.error(request, f"Cannot cancel a bid with status: {bid.status}")
-    
-    return redirect("/dashboard/?tab=vendors")
+    return render(request, "core/musician_profile.html", context)

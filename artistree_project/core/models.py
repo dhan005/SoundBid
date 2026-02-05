@@ -96,15 +96,26 @@ class AvailabilityBid(models.Model):
         ("accepted", "Accepted"),
         ("rejected", "Rejected"),
         ("cancelled", "Cancelled"),
+        ("audition_requested", "Audition Requested"),
+        ("audition_accepted", "Audition Accepted"),
+        ("audition_declined", "Audition Declined"),
     )
     musician = models.ForeignKey(Musician, on_delete=models.CASCADE, related_name="availability_bids")
     availability = models.ForeignKey(Availability, on_delete=models.CASCADE, related_name="bids")
     message = models.TextField(max_length=200, blank=True, help_text="Optional message (max 200 characters)")
     timestamp = models.DateTimeField(auto_now_add=True)
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="pending")
+    status = models.CharField(max_length=30, choices=STATUS_CHOICES, default="pending")
+    
+    # NEW FIELDS
+    vendor_response = models.TextField(max_length=500, blank=True, help_text="Vendor's response/notes")
+    rejection_reason = models.TextField(max_length=500, blank=True, help_text="Reason for rejection")
+    suggested_date = models.DateField(null=True, blank=True, help_text="Alternative date suggested by vendor")
+    audition_date = models.DateTimeField(null=True, blank=True, help_text="Scheduled audition date/time")
+    audition_location = models.CharField(max_length=200, blank=True, help_text="Audition location/details")
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        unique_together = ('musician', 'availability')  # Prevent duplicate bids on same availability
+        unique_together = ('musician', 'availability')
         ordering = ['-timestamp']
 
     def __str__(self):

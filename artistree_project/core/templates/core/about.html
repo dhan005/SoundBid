@@ -1,5 +1,409 @@
 {% extends 'core/base.html' %}
 {% block content %}
-<h2 class="fw-bold text-white">About Us</h2>
-<p class="text-white">SoundBid is a platform where musicians bid for live performance opportunities offered by vendors.</p>
+
+<!-- Hero Section -->
+<div class="about-hero text-center py-5 mb-5">
+  <div class="container">
+    <h1 class="display-3 fw-bold mb-3 gradient-text">About SoundBid</h1>
+    <p class="lead fs-4 text-white">Where Talent Meets Opportunity</p>
+  </div>
+</div>
+
+<div class="container py-4">
+  
+  <!-- The Challenge Section -->
+  <section class="mb-5">
+    <div class="row align-items-center">
+      <div class="col-lg-6 mb-4 mb-lg-0">
+        <h2 class="gradient-text fw-bold mb-4">The Challenge</h2>
+        <p class="text-white lead">
+          Every day, thousands of talented musicians and artists face the same frustrating challenge: <strong>finding their next gig.</strong>
+        </p>
+        <p class="text-white">
+          Whether you're a seasoned performer or an emerging artist, the traditional path to booking venues is often fragmented, time-consuming, and overwhelming.
+        </p>
+      </div>
+      <div class="col-lg-6">
+        <div class="card bg-dark text-white p-4 border-pink">
+          <h5 class="gradient-text mb-3"><i class="fas fa-users me-2"></i>Musicians struggle with:</h5>
+          <ul class="list-unstyled">
+            <li class="mb-2"><i class="fas fa-check-circle text-pink me-2"></i>Cold-calling venues that may not be hiring</li>
+            <li class="mb-2"><i class="fas fa-check-circle text-pink me-2"></i>Sending emails that go unanswered</li>
+            <li class="mb-2"><i class="fas fa-check-circle text-pink me-2"></i>Navigating unclear booking processes</li>
+            <li class="mb-2"><i class="fas fa-check-circle text-pink me-2"></i>Missing opportunities they didn't know about</li>
+            <li class="mb-2"><i class="fas fa-check-circle text-pink me-2"></i>Competing with artists who have insider connections</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mb-5">
+    <div class="row align-items-center">
+      <div class="col-lg-6 order-lg-2 mb-4 mb-lg-0">
+        <h5 class="gradient-text mb-3"><i class="fas fa-building me-2"></i>Venues struggle with:</h5>
+        <div class="card bg-dark text-white p-4 border-pink">
+          <ul class="list-unstyled mb-0">
+            <li class="mb-2"><i class="fas fa-check-circle text-pink me-2"></i>Finding reliable, quality talent on short notice</li>
+            <li class="mb-2"><i class="fas fa-check-circle text-pink me-2"></i>Sifting through unorganized submissions</li>
+            <li class="mb-2"><i class="fas fa-check-circle text-pink me-2"></i>Managing availability and booking schedules</li>
+            <li class="mb-2"><i class="fas fa-check-circle text-pink me-2"></i>Connecting with artists who match their vibe</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-lg-6 order-lg-1">
+        <div class="alert alert-pink">
+          <h5 class="mb-3"><strong>The Result?</strong></h5>
+          <p class="mb-1">❌ Incredible talent goes undiscovered</p>
+          <p class="mb-1">❌ Great venues struggle to fill their calendars</p>
+          <p class="mb-0">❌ Both sides miss perfect opportunities</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Divider -->
+  <hr class="border-pink my-5">
+
+  <!-- Our Solution Section -->
+  <section class="mb-5 text-center">
+    <h2 class="gradient-text fw-bold display-5 mb-4">Our Solution</h2>
+    <p class="lead text-white fs-4 mb-4">SoundBid is changing the game.</p>
+    <p class="text-white fs-5">
+      We've built a marketplace that brings musicians and venues together in one seamless platform. 
+      <strong>No more cold calls. No more missed connections. No more opportunities slipping through the cracks.</strong>
+    </p>
+  </section>
+
+  <!-- Features Section -->
+  <section class="mb-5">
+    <div class="row g-4">
+      <!-- For Musicians -->
+      <div class="col-lg-6">
+        <div class="card bg-dark text-white h-100 feature-card border-pink">
+          <div class="card-body p-4">
+            <div class="text-center mb-3">
+              <i class="fas fa-guitar fa-3x text-pink"></i>
+            </div>
+            <h3 class="gradient-text text-center mb-4">For Musicians & Artists</h3>
+            <p class="mb-3">SoundBid gives you direct access to real opportunities from venues actively looking for talent. Instead of chasing gigs, you can:</p>
+            
+            <div class="feature-list">
+              <div class="feature-item mb-3">
+                <h5 class="text-pink mb-2"><i class="fas fa-search me-2"></i>Browse Open Opportunities</h5>
+                <p class="text-white-50">See real venue posts with clear dates, budgets, and requirements</p>
+              </div>
+              
+              <div class="feature-item mb-3">
+                <h5 class="text-pink mb-2"><i class="fas fa-hand-paper me-2"></i>Bid on Your Terms</h5>
+                <p class="text-white-50">Submit your pricing and why you're the perfect fit</p>
+              </div>
+              
+              <div class="feature-item mb-3">
+                <h5 class="text-pink mb-2"><i class="fas fa-star me-2"></i>Showcase Your Talent</h5>
+                <p class="text-white-50">Create a profile that highlights your unique sound and style</p>
+              </div>
+              
+              <div class="feature-item mb-3">
+                <h5 class="text-pink mb-2"><i class="fas fa-chart-line me-2"></i>Track Your Opportunities</h5>
+                <p class="text-white-50">Manage all your bids and bookings in one organized dashboard</p>
+              </div>
+              
+              <div class="feature-item">
+                <h5 class="text-pink mb-2"><i class="fas fa-eye me-2"></i>Get Discovered</h5>
+                <p class="text-white-50">Let venues find you based on your profile and availability</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- For Venues -->
+      <div class="col-lg-6">
+        <div class="card bg-dark text-white h-100 feature-card border-pink">
+          <div class="card-body p-4">
+            <div class="text-center mb-3">
+              <i class="fas fa-building fa-3x text-pink"></i>
+            </div>
+            <h3 class="gradient-text text-center mb-4">For Venues & Event Organizers</h3>
+            <p class="mb-3">SoundBid makes booking talent as simple as posting a job. You can:</p>
+            
+            <div class="feature-list">
+              <div class="feature-item mb-3">
+                <h5 class="text-pink mb-2"><i class="fas fa-bullhorn me-2"></i>Post Your Needs</h5>
+                <p class="text-white-50">Share your event details, budget, and what you're looking for</p>
+              </div>
+              
+              <div class="feature-item mb-3">
+                <h5 class="text-pink mb-2"><i class="fas fa-tasks me-2"></i>Review Qualified Bids</h5>
+                <p class="text-white-50">See submissions from artists who are genuinely interested and available</p>
+              </div>
+              
+              <div class="feature-item mb-3">
+                <h5 class="text-pink mb-2"><i class="fas fa-calendar-alt me-2"></i>Manage Availability</h5>
+                <p class="text-white-50">Set your calendar and let musicians bid on your open dates</p>
+              </div>
+              
+              <div class="feature-item mb-3">
+                <h5 class="text-pink mb-2"><i class="fas fa-users me-2"></i>Discover New Talent</h5>
+                <p class="text-white-50">Browse artist profiles and find the perfect match for your venue</p>
+              </div>
+              
+              <div class="feature-item">
+                <h5 class="text-pink mb-2"><i class="fas fa-cogs me-2"></i>Streamline Your Workflow</h5>
+                <p class="text-white-50">Handle all communication and booking in one place</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Divider -->
+  <hr class="border-pink my-5">
+
+  <!-- Why SoundBid Matters -->
+  <section class="mb-5">
+    <h2 class="gradient-text fw-bold text-center display-5 mb-5">Why SoundBid Matters</h2>
+    
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="card bg-dark text-white h-100 text-center p-4 impact-card">
+          <i class="fas fa-unlock-alt fa-3x text-pink mb-3"></i>
+          <h5 class="text-pink">Breaking Down Barriers</h5>
+          <p class="text-white-50">Great music shouldn't be limited by who you know. We level the playing field.</p>
+        </div>
+      </div>
+      
+      <div class="col-md-6 col-lg-3">
+        <div class="card bg-dark text-white h-100 text-center p-4 impact-card">
+          <i class="fas fa-heart fa-3x text-pink mb-3"></i>
+          <h5 class="text-pink">Creating Real Connections</h5>
+          <p class="text-white-50">Facilitating meaningful matches between artists and venues that share a vision.</p>
+        </div>
+      </div>
+      
+      <div class="col-md-6 col-lg-3">
+        <div class="card bg-dark text-white h-100 text-center p-4 impact-card">
+          <i class="fas fa-users fa-3x text-pink mb-3"></i>
+          <h5 class="text-pink">Building Community</h5>
+          <p class="text-white-50">Strengthening local music ecosystems one booking at a time.</p>
+        </div>
+      </div>
+      
+      <div class="col-md-6 col-lg-3">
+        <div class="card bg-dark text-white h-100 text-center p-4 impact-card">
+          <i class="fas fa-clock fa-3x text-pink mb-3"></i>
+          <h5 class="text-pink">Saving Time</h5>
+          <p class="text-white-50">Give back hours spent on coordination. Focus on what you do best.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mission Section -->
+  <section class="mb-5">
+    <div class="card bg-gradient-pink text-white p-5 mission-card">
+      <div class="text-center">
+        <h2 class="fw-bold mb-4">Our Mission</h2>
+        <p class="lead fs-4 mb-4">
+          We're on a mission to ensure that <strong>no talented artist goes unheard and no venue struggles to find great talent.</strong>
+        </p>
+      </div>
+      
+      <div class="row mt-4">
+        <div class="col-md-6 mb-3">
+          <p class="mb-2"><i class="fas fa-check-circle me-2"></i>Every musician has access to fair opportunities</p>
+          <p class="mb-2"><i class="fas fa-check-circle me-2"></i>Every venue can discover and book amazing talent effortlessly</p>
+        </div>
+        <div class="col-md-6 mb-3">
+          <p class="mb-2"><i class="fas fa-check-circle me-2"></i>The music industry becomes more transparent and equitable</p>
+          <p class="mb-2"><i class="fas fa-check-circle me-2"></i>Local music scenes flourish because connections are easier than ever</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Values Section -->
+  <section class="mb-5">
+    <h2 class="gradient-text fw-bold text-center display-5 mb-5">Our Values</h2>
+    
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="card bg-dark text-white p-4 h-100 border-pink">
+          <h5 class="text-pink mb-3"><i class="fas fa-eye me-2"></i>Transparency</h5>
+          <p class="mb-0">Clear communication, fair pricing, honest expectations.</p>
+        </div>
+      </div>
+      
+      <div class="col-md-4">
+        <div class="card bg-dark text-white p-4 h-100 border-pink">
+          <h5 class="text-pink mb-3"><i class="fas fa-universal-access me-2"></i>Accessibility</h5>
+          <p class="mb-0">Opportunities for everyone, regardless of connections or clout.</p>
+        </div>
+      </div>
+      
+      <div class="col-md-4">
+        <div class="card bg-dark text-white p-4 h-100 border-pink">
+          <h5 class="text-pink mb-3"><i class="fas fa-hands-helping me-2"></i>Community</h5>
+          <p class="mb-0">Strengthening local music scenes one booking at a time.</p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="row g-4 mt-2">
+      <div class="col-md-6">
+        <div class="card bg-dark text-white p-4 h-100 border-pink">
+          <h5 class="text-pink mb-3"><i class="fas fa-award me-2"></i>Excellence</h5>
+          <p class="mb-0">Empowering both artists and venues to do their best work.</p>
+        </div>
+      </div>
+      
+      <div class="col-md-6">
+        <div class="card bg-dark text-white p-4 h-100 border-pink">
+          <h5 class="text-pink mb-3"><i class="fas fa-lightbulb me-2"></i>Innovation</h5>
+          <p class="mb-0">Constantly improving the way the music industry connects.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Call to Action -->
+  <section class="text-center py-5">
+    <div class="card bg-dark text-white p-5 border-pink">
+      <h2 class="gradient-text fw-bold mb-4">Join the Movement</h2>
+      <p class="lead text-white mb-4">
+        Whether you're an artist looking for your next big break or a venue searching for the perfect sound, SoundBid is here to help you succeed.
+      </p>
+      
+      <div class="row justify-content-center">
+        <div class="col-lg-10">
+          <div class="d-flex flex-column flex-md-row gap-3 justify-content-center mt-4">
+            <a href="{% url 'signup' %}" class="btn btn-pink btn-lg px-5 py-3">
+              <i class="fas fa-user-plus me-2"></i>Get Started Today
+            </a>
+            <a href="{% url 'dashboard' %}" class="btn btn-outline-pink btn-lg px-5 py-3">
+              <i class="fas fa-tachometer-alt me-2"></i>Go to Dashboard
+            </a>
+          </div>
+        </div>
+      </div>
+      
+      <p class="gradient-text mt-5 mb-0 fs-3 fw-bold">Let's make music happen together.</p>
+    </div>
+  </section>
+
+</div>
+
+<style>
+/* Pink Gradient Text - matches home page */
+.gradient-text {
+  background: linear-gradient(135deg, #FF6B9D 0%, #FFA8C5 50%, #FFB8D1 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Pink color for icons and accents */
+.text-pink {
+  color: #FF6B9D !important;
+}
+
+/* Pink borders */
+.border-pink {
+  border-color: rgba(255, 107, 157, 0.5) !important;
+}
+
+/* Pink buttons */
+.btn-pink {
+  background: linear-gradient(135deg, #FF6B9D 0%, #FFA8C5 100%);
+  border: none;
+  color: white;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.btn-pink:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(255, 107, 157, 0.4);
+  color: white;
+}
+
+.btn-outline-pink {
+  border: 2px solid #FF6B9D;
+  color: #FF6B9D;
+  background: transparent;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.btn-outline-pink:hover {
+  background: linear-gradient(135deg, #FF6B9D 0%, #FFA8C5 100%);
+  border-color: #FF6B9D;
+  color: white;
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(255, 107, 157, 0.4);
+}
+
+/* Alert pink */
+.alert-pink {
+  background: rgba(255, 107, 157, 0.15);
+  border: 1px solid rgba(255, 107, 157, 0.3);
+  color: white;
+}
+
+/* Mission card gradient */
+.bg-gradient-pink {
+  background: linear-gradient(135deg, #FF6B9D 0%, #FFA8C5 50%, #FFB8D1 100%);
+}
+
+.mission-card {
+  border: none;
+  box-shadow: 0 10px 30px rgba(255, 107, 157, 0.3);
+}
+
+.about-hero {
+  background: linear-gradient(135deg, rgba(255, 107, 157, 0.1) 0%, rgba(0, 0, 0, 0.9) 100%);
+  border-bottom: 3px solid #FF6B9D;
+}
+
+.feature-card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.feature-card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 10px 30px rgba(255, 107, 157, 0.3);
+}
+
+.impact-card {
+  border: 1px solid rgba(255, 107, 157, 0.3);
+  transition: all 0.3s ease;
+}
+
+.impact-card:hover {
+  border-color: #FF6B9D;
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(255, 107, 157, 0.2);
+}
+
+.feature-item h5 {
+  font-size: 1rem;
+}
+
+.feature-item p {
+  font-size: 0.9rem;
+}
+
+hr.border-pink {
+  opacity: 0.3;
+  border-width: 2px;
+  border-color: #FF6B9D !important;
+}
+</style>
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
 {% endblock %}

@@ -35,4 +35,7 @@ urlpatterns = [
     path("availability-bid/<int:bid_id>/manage/", views.manage_availability_bid, name="manage_availability_bid"),
     path("availability-bid/<int:bid_id>/respond/", views.respond_to_audition, name="respond_to_audition"),
     path("musician/<int:musician_id>/", views.musician_profile, name="musician_profile"),
+    #addopenai - sona
+    path('sona/', views.sona_chat, name='sona_chat'),
+    path('api/sona/', views.sona_api, name='sona_api'),
 ]

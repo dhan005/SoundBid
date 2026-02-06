@@ -9,6 +9,11 @@ from django.utils.timezone import now
 from django.urls import reverse
 from datetime import date
 import calendar
+from openai import OpenAI
+from django.conf import settings
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+import json
 
 from .forms import (
     SignupForm, LoginForm, MusicianProfileForm, VendorProfileForm,
@@ -935,3 +940,111 @@ def musician_profile(request, musician_id):
     }
     
     return render(request, "core/musician_profile.html", context)
+
+
+
+#openAI - Sona 
+from openai import OpenAI
+from django.conf import settings
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+import json
+
+@login_required
+def sona_chat(request):
+    """Render SONA chat interface"""
+    return render(request, 'core/sona_chat.html')
+
+@csrf_exempt
+def sona_api(request):
+    """Handle SONA chat messages - no login required so anyone can ask questions"""
+    if request.method != 'POST':
+        return JsonResponse({'error': 'POST required'}, status=405)
+    
+    try:
+        data = json.loads(request.body)
+        user_message = data.get('message', '')
+        conversation_history = data.get('history', [])
+        
+        # Initialize OpenAI client
+        client = OpenAI(api_key=settings.OPENAI_API_KEY)
+        
+        # Build conversation
+        messages = [
+            {
+                "role": "system",
+                "content": """You are SONA, the friendly AI assistant for SoundBid - a marketplace connecting musicians with venues.
+
+**About SoundBid:**
+SoundBid is a platform where musicians can find gigs and venues can find talented performers.
+
+**For Musicians:**
+- Create a profile with your bio, genre, and social media links
+- Browse venue posts by location, budget, and date
+- Place bids on performance opportunities
+- Set your availability calendar so venues can book you directly
+- Track your bids (pending, accepted, rejected)
+- View your dashboard with all your opportunities
+
+**For Venues:**
+- Create a business profile with location and details
+- Post performance opportunities with dates, budgets, and requirements
+- Review incoming bids from musicians
+- Set available dates for musicians to bid on
+- Accept or reject bids
+- Request auditions before finalizing bookings
+- View musician profiles and social media
+
+**Key Features:**
+- Bidding system for gigs
+- Availability calendar for both parties
+- Profile management with social media integration
+- Dashboard for tracking all activities
+- Direct messaging between musicians and venues
+
+**Common Questions:**
+- "How do I sign up?" → Click "Sign Up" button, choose Musician or Venue
+- "How do I find gigs?" → Browse the Venue page or go to Dashboard > Vendors tab
+- "How do I post a gig?" → Go to Dashboard > Your Posts > Create New Post
+- "What's the bidding process?" → Musicians submit bids, venues review and accept/reject
+- "Can I see musician profiles?" → Yes, venues can view full profiles including social media
+- "How do I set my availability?" → Dashboard > Availability tab
+
+Be helpful, friendly, and concise. Use emojis occasionally to be personable. If someone asks about features not mentioned, say you're not sure but they can explore the platform or contact support."""
+            }
+        ]
+        
+        # Add conversation history
+        for msg in conversation_history:
+            messages.append({
+                "role": msg["role"],
+                "content": msg["content"]
+            })
+        
+        # Add current message
+        messages.append({
+            "role": "user",
+            "content": user_message
+        })
+        
+        # Call OpenAI API
+        response = client.chat.completions.create(
+            model="gpt-4o-mini",  # Cheaper and faster than gpt-4
+            messages=messages,
+            max_tokens=500,
+            temperature=0.7
+        )
+        
+        assistant_message = response.choices[0].message.content
+        
+        return JsonResponse({
+            'message': assistant_message,
+            'success': True
+        })
+        
+    except Exception as e:
+        print(f"SONA API Error: {e}")
+        return JsonResponse({
+            'error': 'Sorry, I encountered an error. Please try again.',
+            'success': False
+        }, status=500)

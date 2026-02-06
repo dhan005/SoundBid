@@ -569,5 +569,476 @@
             }
         });
     </script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Navbar scroll effect
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+    </script>
+
+    <!-- ============================================ -->
+    <!-- SONA FLOATING WIDGET - ADD HERE -->
+    <!-- ============================================ -->
+    
+    <!-- Floating SONA Chat Button -->
+    <div id="sonaWidget">
+      <!-- Chat Button -->
+      <button id="sonaChatButton" class="sona-float-button">
+        <i class="fas fa-robot"></i>
+        <span class="sona-badge">SONA</span>
+      </button>
+
+      <!-- Chat Window (Hidden by default) -->
+      <div id="sonaChatWindow" class="sona-chat-window" style="display: none;">
+        <!-- Chat Header -->
+        <div class="sona-chat-header">
+          <div class="d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center">
+              <div class="sona-avatar-small me-2">
+                <i class="fas fa-robot"></i>
+              </div>
+              <div>
+                <h6 class="mb-0 gradient-text-small">SONA</h6>
+                <small class="text-muted">AI Assistant</small>
+              </div>
+            </div>
+            <button id="closeChat" class="btn-close-chat">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Chat Messages -->
+        <div class="sona-chat-messages" id="sonaChatMessages">
+          <div class="message assistant-message mb-3">
+            <div class="d-flex">
+              <div class="message-avatar-small me-2">
+                <i class="fas fa-robot text-pink"></i>
+              </div>
+              <div class="message-content-small">
+                <div class="message-bubble-small assistant-bubble-small">
+                  👋 Hi! I'm SONA. How can I help you with SoundBid today?
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chat Input -->
+        <div class="sona-chat-footer">
+          <form id="sonaWidgetForm" class="d-flex gap-2">
+            <input 
+              type="text" 
+              id="sonaWidgetInput" 
+              class="form-control form-control-sm" 
+              placeholder="Ask me anything..."
+              autocomplete="off"
+            >
+            <button type="submit" class="btn btn-pink-sm" id="sonaWidgetSend">
+              <i class="fas fa-paper-plane"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <style>
+    /* Floating Chat Button */
+    .sona-float-button {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      width: 65px;
+      height: 65px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #FF6B9D 0%, #FFA8C5 100%);
+      border: none;
+      color: white;
+      font-size: 28px;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(255, 107, 157, 0.5);
+      z-index: 1000;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sona-float-button:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 30px rgba(255, 107, 157, 0.7);
+    }
+
+    .sona-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background: #fff;
+      color: #FF6B9D;
+      font-size: 10px;
+      font-weight: bold;
+      padding: 2px 6px;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    /* Chat Window */
+    .sona-chat-window {
+      position: fixed;
+      bottom: 110px;
+      right: 30px;
+      width: 380px;
+      height: 550px;
+      background: #1a1a1a;
+      border: 2px solid rgba(255, 107, 157, 0.5);
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      animation: slideUp 0.3s ease;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .sona-chat-header {
+      padding: 15px;
+      background: rgba(255, 107, 157, 0.1);
+      border-bottom: 1px solid rgba(255, 107, 157, 0.3);
+      border-radius: 18px 18px 0 0;
+    }
+
+    .sona-avatar-small {
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      background: rgba(255, 107, 157, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FF6B9D;
+    }
+
+    .gradient-text-small {
+      background: linear-gradient(135deg, #FF6B9D 0%, #FFA8C5 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .btn-close-chat {
+      background: transparent;
+      border: none;
+      color: #FF6B9D;
+      font-size: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-close-chat:hover {
+      transform: scale(1.2);
+      color: #ff4d88;
+    }
+
+    .sona-chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 15px;
+      background: #0a0a0a;
+    }
+
+    .sona-chat-messages::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .sona-chat-messages::-webkit-scrollbar-thumb {
+      background: #FF6B9D;
+      border-radius: 3px;
+    }
+
+    .sona-chat-footer {
+      padding: 15px;
+      background: rgba(255, 107, 157, 0.05);
+      border-top: 1px solid rgba(255, 107, 157, 0.3);
+      border-radius: 0 0 18px 18px;
+    }
+
+    .message-avatar-small {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(255, 107, 157, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 14px;
+    }
+
+    .message-bubble-small {
+      padding: 10px 14px;
+      border-radius: 15px;
+      font-size: 14px;
+      max-width: 280px;
+      word-wrap: break-word;
+    }
+
+    .assistant-bubble-small {
+      background: rgba(255, 107, 157, 0.15);
+      border: 1px solid rgba(255, 107, 157, 0.3);
+      color: #fff;
+    }
+
+    .user-bubble-small {
+      background: linear-gradient(135deg, #FF6B9D 0%, #FFA8C5 100%);
+      color: white;
+    }
+
+    .user-message-small .d-flex {
+      justify-content: flex-end;
+    }
+
+    .btn-pink-sm {
+      background: linear-gradient(135deg, #FF6B9D 0%, #FFA8C5 100%);
+      border: none;
+      color: white;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      transition: all 0.2s;
+    }
+
+    .btn-pink-sm:hover {
+      transform: scale(1.1);
+      box-shadow: 0 4px 12px rgba(255, 107, 157, 0.4);
+    }
+
+    .sona-chat-footer .form-control {
+      background: #2a2a2a;
+      border: 1px solid rgba(255, 107, 157, 0.3);
+      color: #fff;
+      border-radius: 20px;
+      padding: 8px 15px;
+      font-size: 14px;
+    }
+
+    .sona-chat-footer .form-control:focus {
+      background: #2a2a2a;
+      border-color: #FF6B9D;
+      color: #fff;
+      box-shadow: 0 0 0 0.2rem rgba(255, 107, 157, 0.25);
+    }
+
+    .typing-indicator {
+      display: flex;
+      gap: 4px;
+      padding: 8px 12px;
+    }
+
+    .typing-indicator span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #FF6B9D;
+      animation: typing 1.4s infinite;
+    }
+
+    .typing-indicator span:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .typing-indicator span:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    @keyframes typing {
+      0%, 60%, 100% {
+        transform: translateY(0);
+      }
+      30% {
+        transform: translateY(-10px);
+      }
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .sona-chat-window {
+        width: calc(100vw - 40px);
+        right: 20px;
+        bottom: 100px;
+        height: 70vh;
+      }
+      
+      .sona-float-button {
+        right: 20px;
+        bottom: 20px;
+      }
+    }
+    </style>
+
+    <script>
+    // SONA Widget Chat
+    const sonaChatButton = document.getElementById('sonaChatButton');
+    const sonaChatWindow = document.getElementById('sonaChatWindow');
+    const closeChat = document.getElementById('closeChat');
+    const sonaChatMessages = document.getElementById('sonaChatMessages');
+    const sonaWidgetForm = document.getElementById('sonaWidgetForm');
+    const sonaWidgetInput = document.getElementById('sonaWidgetInput');
+    const sonaWidgetSend = document.getElementById('sonaWidgetSend');
+
+    let sonaHistory = [];
+
+    // Toggle chat window
+    sonaChatButton.addEventListener('click', () => {
+      if (sonaChatWindow.style.display === 'none') {
+        sonaChatWindow.style.display = 'flex';
+        sonaWidgetInput.focus();
+      } else {
+        sonaChatWindow.style.display = 'none';
+      }
+    });
+
+    closeChat.addEventListener('click', () => {
+      sonaChatWindow.style.display = 'none';
+    });
+
+    function scrollSonaChatToBottom() {
+      sonaChatMessages.scrollTop = sonaChatMessages.scrollHeight;
+    }
+
+    function addSonaMessage(content, isUser = false) {
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `message ${isUser ? 'user-message-small' : 'assistant-message'} mb-3`;
+      
+      if (isUser) {
+        messageDiv.innerHTML = `
+          <div class="d-flex justify-content-end">
+            <div class="message-bubble-small user-bubble-small">
+              ${content}
+            </div>
+            <div class="message-avatar-small ms-2">
+              <i class="fas fa-user text-pink"></i>
+            </div>
+          </div>
+        `;
+      } else {
+        messageDiv.innerHTML = `
+          <div class="d-flex">
+            <div class="message-avatar-small me-2">
+              <i class="fas fa-robot text-pink"></i>
+            </div>
+            <div class="message-bubble-small assistant-bubble-small">
+              ${content.replace(/\n/g, '<br>')}
+            </div>
+          </div>
+        `;
+      }
+      
+      sonaChatMessages.appendChild(messageDiv);
+      scrollSonaChatToBottom();
+    }
+
+    function showSonaTyping() {
+      const typingDiv = document.createElement('div');
+      typingDiv.id = 'sonaTyping';
+      typingDiv.className = 'message assistant-message mb-3';
+      typingDiv.innerHTML = `
+        <div class="d-flex">
+          <div class="message-avatar-small me-2">
+            <i class="fas fa-robot text-pink"></i>
+          </div>
+          <div class="message-bubble-small assistant-bubble-small">
+            <div class="typing-indicator">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+          </div>
+        </div>
+      `;
+      sonaChatMessages.appendChild(typingDiv);
+      scrollSonaChatToBottom();
+    }
+
+    function removeSonaTyping() {
+      const typing = document.getElementById('sonaTyping');
+      if (typing) typing.remove();
+    }
+
+    sonaWidgetForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const message = sonaWidgetInput.value.trim();
+      if (!message) return;
+      
+      addSonaMessage(message, true);
+      sonaHistory.push({
+        role: 'user',
+        content: message
+      });
+      
+      sonaWidgetInput.value = '';
+      sonaWidgetSend.disabled = true;
+      showSonaTyping();
+      
+      try {
+        const response = await fetch('/api/sona/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            message: message,
+            history: sonaHistory
+          })
+        });
+        
+        const data = await response.json();
+        removeSonaTyping();
+        
+        if (data.success) {
+          addSonaMessage(data.message);
+          sonaHistory.push({
+            role: 'assistant',
+            content: data.message
+          });
+        } else {
+          addSonaMessage('Sorry, I had trouble connecting. Please try again!');
+        }
+        
+      } catch (error) {
+        console.error('Error:', error);
+        removeSonaTyping();
+        addSonaMessage('Oops! Connection error. Please try again.');
+      }
+      
+      sonaWidgetSend.disabled = false;
+      sonaWidgetInput.focus();
+    });
+    </script>
+
+    <!-- END OF SONA WIDGET -->
+
+</body>
+</html>
 </body>
 </html>

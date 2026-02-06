@@ -1,20 +1,419 @@
 {% extends 'core/base.html' %}
-
 {% block content %}
-<h2 class="fw-bold text-white">Contact Us</h2>
-<form>
-<div class="mb-3 text-white">
-<label class="form-label">Name</label>
-<input type="text" class="form-control">
+
+<div class="container py-5">
+  <div class="row">
+    <div class="col-lg-10 offset-lg-1">
+      
+      <!-- Header -->
+      <div class="text-center mb-5">
+        <h1 class="display-4 gradient-text fw-bold mb-3">Contact Us</h1>
+        <p class="lead text-white">Have questions? Chat with SONA, our AI assistant, or reach out to us directly.</p>
+      </div>
+
+      <!-- SONA Chat Section -->
+      <div class="card bg-dark text-white border-pink mb-5">
+        <div class="card-header border-pink" style="background: rgba(255, 107, 157, 0.1);">
+          <div class="d-flex align-items-center">
+            <div class="sona-avatar me-3">
+              <i class="fas fa-robot fa-2x text-pink"></i>
+            </div>
+            <div>
+              <h4 class="mb-0 gradient-text">Chat with SONA</h4>
+              <small class="text-muted">AI Assistant - Get instant answers 24/7</small>
+            </div>
+          </div>
+        </div>
+        <div class="card-body p-0">
+          <!-- Chat Messages -->
+          <div class="chat-messages p-4" id="chatMessages" style="height: 400px; overflow-y: auto;">
+            <!-- Welcome Message -->
+            <div class="message assistant-message mb-3">
+              <div class="d-flex">
+                <div class="message-avatar me-2">
+                  <i class="fas fa-robot text-pink"></i>
+                </div>
+                <div class="message-content">
+                  <div class="message-bubble assistant-bubble">
+                    <p class="mb-0">👋 Hi! I'm SONA, your SoundBid assistant!</p>
+                    <p class="mb-0 mt-2">I can help you with:</p>
+                    <ul class="mb-0 mt-2">
+                      <li>Getting started on SoundBid</li>
+                      <li>Finding gigs (for musicians)</li>
+                      <li>Posting opportunities (for venues)</li>
+                      <li>Understanding how the platform works</li>
+                      <li>Any questions about features</li>
+                    </ul>
+                    <p class="mb-0 mt-2">What can I help you with?</p>
+                  </div>
+                  <small class="text-muted ms-2">Just now</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chat Input -->
+          <div class="chat-input p-3 border-top border-pink" style="background: rgba(255, 107, 157, 0.05);">
+            <form id="chatForm" class="d-flex gap-2">
+              <input 
+                type="text" 
+                id="messageInput" 
+                class="form-control" 
+                placeholder="Ask SONA anything..."
+                autocomplete="off"
+              >
+              <button type="submit" class="btn btn-pink" id="sendButton">
+                <i class="fas fa-paper-plane"></i>
+              </button>
+            </form>
+            <div class="mt-2">
+              <small class="text-muted">
+                <i class="fas fa-info-circle me-1"></i>
+                Powered by OpenAI GPT-4
+              </small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Traditional Contact Info -->
+      <div class="row g-4">
+        <div class="col-md-6">
+          <div class="card bg-dark text-white border-pink h-100">
+            <div class="card-body text-center p-4">
+              <i class="fas fa-envelope fa-3x text-pink mb-3"></i>
+              <h5 class="gradient-text mb-3">Email Us</h5>
+              <p class="text-white">support@soundbid.com</p>
+              <a href="mailto:support@soundbid.com" class="btn btn-outline-pink mt-2">
+                <i class="fas fa-paper-plane me-2"></i>Send Email
+              </a>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-6">
+          <div class="card bg-dark text-white border-pink h-100">
+            <div class="card-body text-center p-4">
+              <i class="fas fa-comments fa-3x text-pink mb-3"></i>
+              <h5 class="gradient-text mb-3">Live Support</h5>
+              <p class="text-white">Monday - Friday, 9AM - 6PM EST</p>
+              <button class="btn btn-outline-pink mt-2" disabled>
+                <i class="fas fa-clock me-2"></i>Coming Soon
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
 </div>
-<div class="mb-3 text-white">
-<label class="form-label">Email</label>
-<input type="email" class="form-control">
-</div>
-<div class="mb-3 text-white">
-<label class="form-label">Message</label>
-<textarea class="form-control" rows="4"></textarea>
-</div>
-<button class="btn btn-accent">Send</button>
-</form>
+
+<style>
+.gradient-text {
+  background: linear-gradient(135deg, #FF6B9D 0%, #FFA8C5 50%, #FFB8D1 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.text-pink {
+  color: #FF6B9D !important;
+}
+
+.border-pink {
+  border-color: rgba(255, 107, 157, 0.3) !important;
+}
+
+.btn-pink {
+  background: linear-gradient(135deg, #FF6B9D 0%, #FFA8C5 100%);
+  border: none;
+  color: white;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  border-radius: 50%;
+  width: 45px;
+  height: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.btn-pink:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(255, 107, 157, 0.4);
+  color: white;
+}
+
+.btn-outline-pink {
+  border: 2px solid #FF6B9D;
+  color: #FF6B9D;
+  background: transparent;
+  transition: all 0.3s ease;
+}
+
+.btn-outline-pink:hover {
+  background: linear-gradient(135deg, #FF6B9D 0%, #FFA8C5 100%);
+  border-color: #FF6B9D;
+  color: white;
+}
+
+.sona-avatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: rgba(255, 107, 157, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chat-messages::-webkit-scrollbar {
+  width: 8px;
+}
+
+.chat-messages::-webkit-scrollbar-track {
+  background: #1a1a1a;
+}
+
+.chat-messages::-webkit-scrollbar-thumb {
+  background: #FF6B9D;
+  border-radius: 4px;
+}
+
+.message {
+  animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.message-avatar {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  background: rgba(255, 107, 157, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.message-bubble {
+  padding: 12px 16px;
+  border-radius: 18px;
+  max-width: 100%;
+  word-wrap: break-word;
+}
+
+.assistant-bubble {
+  background: rgba(255, 107, 157, 0.1);
+  border: 1px solid rgba(255, 107, 157, 0.2);
+  color: #fff;
+}
+
+.user-bubble {
+  background: linear-gradient(135deg, #FF6B9D 0%, #FFA8C5 100%);
+  color: white;
+}
+
+.user-message .d-flex {
+  justify-content: flex-end;
+}
+
+.user-message .message-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.typing-indicator {
+  display: flex;
+  gap: 4px;
+  padding: 8px 12px;
+}
+
+.typing-indicator span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #FF6B9D;
+  animation: typing 1.4s infinite;
+}
+
+.typing-indicator span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.typing-indicator span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes typing {
+  0%, 60%, 100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-10px);
+  }
+}
+
+.form-control {
+  background: #1a1a1a;
+  border: 1px solid rgba(255, 107, 157, 0.3);
+  color: #fff;
+  border-radius: 25px;
+  padding: 10px 20px;
+}
+
+.form-control:focus {
+  background: #1a1a1a;
+  border-color: #FF6B9D;
+  color: #fff;
+  box-shadow: 0 0 0 0.2rem rgba(255, 107, 157, 0.25);
+}
+</style>
+
+<script>
+const chatMessages = document.getElementById('chatMessages');
+const chatForm = document.getElementById('chatForm');
+const messageInput = document.getElementById('messageInput');
+const sendButton = document.getElementById('sendButton');
+
+let conversationHistory = [];
+
+function scrollToBottom() {
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function addMessage(content, isUser = false) {
+  const messageDiv = document.createElement('div');
+  messageDiv.className = `message ${isUser ? 'user-message' : 'assistant-message'} mb-3`;
+  
+  const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  
+  if (isUser) {
+    messageDiv.innerHTML = `
+      <div class="d-flex justify-content-end">
+        <div class="message-content">
+          <div class="message-bubble user-bubble">
+            ${content}
+          </div>
+          <small class="text-muted me-2">${now}</small>
+        </div>
+        <div class="message-avatar ms-2">
+          <i class="fas fa-user text-pink"></i>
+        </div>
+      </div>
+    `;
+  } else {
+    messageDiv.innerHTML = `
+      <div class="d-flex">
+        <div class="message-avatar me-2">
+          <i class="fas fa-robot text-pink"></i>
+        </div>
+        <div class="message-content">
+          <div class="message-bubble assistant-bubble">
+            ${content.replace(/\n/g, '<br>')}
+          </div>
+          <small class="text-muted ms-2">${now}</small>
+        </div>
+      </div>
+    `;
+  }
+  
+  chatMessages.appendChild(messageDiv);
+  scrollToBottom();
+}
+
+function showTyping() {
+  const typingDiv = document.createElement('div');
+  typingDiv.id = 'typingIndicator';
+  typingDiv.className = 'message assistant-message mb-3';
+  typingDiv.innerHTML = `
+    <div class="d-flex">
+      <div class="message-avatar me-2">
+        <i class="fas fa-robot text-pink"></i>
+      </div>
+      <div class="message-bubble assistant-bubble">
+        <div class="typing-indicator">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+    </div>
+  `;
+  chatMessages.appendChild(typingDiv);
+  scrollToBottom();
+}
+
+function removeTyping() {
+  const typingDiv = document.getElementById('typingIndicator');
+  if (typingDiv) typingDiv.remove();
+}
+
+chatForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  
+  const message = messageInput.value.trim();
+  if (!message) return;
+  
+  addMessage(message, true);
+  conversationHistory.push({
+    role: 'user',
+    content: message
+  });
+  
+  messageInput.value = '';
+  sendButton.disabled = true;
+  showTyping();
+  
+  try {
+    const response = await fetch('/api/sona/', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        message: message,
+        history: conversationHistory
+      })
+    });
+    
+    const data = await response.json();
+    removeTyping();
+    
+    if (data.success) {
+      addMessage(data.message);
+      conversationHistory.push({
+        role: 'assistant',
+        content: data.message
+      });
+    } else {
+      addMessage('Sorry, I encountered an error. Please try again.');
+    }
+    
+  } catch (error) {
+    console.error('Error:', error);
+    removeTyping();
+    addMessage('Sorry, I couldn\'t connect. Please try again.');
+  }
+  
+  sendButton.disabled = false;
+  messageInput.focus();
+});
+
+messageInput.focus();
+</script>
+
 {% endblock %}

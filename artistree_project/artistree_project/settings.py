@@ -138,4 +138,3 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 #openAI
-OPENAI_API_KEY = ''

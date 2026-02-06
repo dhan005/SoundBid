@@ -138,4 +138,4 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 #openAI
-OPENAI_API_KEY = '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'
+OPENAI_API_KEY = ''
